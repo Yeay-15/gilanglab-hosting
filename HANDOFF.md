@@ -6,9 +6,9 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-19 (sesi #2) |
-| **Fase aktif** | Fase 0 — belum dimulai di server. Di sisi dev: skeleton Laravel 13 sudah ter-commit (awal Fase 1). |
-| **Status keseluruhan** | **~0% fitur.** Repo git sudah ada (`main`, 3 commit, terakhir `eb89109`) berisi skeleton Laravel bawaan + `PRD.md` + `HANDOFF.md`. Skeleton sudah divalidasi di PHP 8.3.38 (2 test lulus). Belum ada kode domain, infra, maupun perubahan di server produksi. |
+| **Tanggal update terakhir** | 2026-12-19 (sesi #3) |
+| **Fase aktif** | Fase 0 — audit baseline VivoBook selesai (read-only); **belum ada perubahan di server**. Di sisi dev: skeleton Laravel 13 sudah ter-commit (awal Fase 1). |
+| **Status keseluruhan** | **~0% fitur.** Repo git sudah ada (`main`, 3 commit, terakhir `eb89109`) berisi skeleton Laravel bawaan + `PRD.md` + `HANDOFF.md`. Skeleton sudah divalidasi di PHP 8.3.38 (2 test lulus). Audit baseline VivoBook selesai 2026-12-19 18:37 WIB (read-only). Belum ada kode domain, infra, maupun perubahan di server produksi. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
 | **Pemilik produk** | Gilang Akbar Hadikosyah |
 | **Target rilis** | 2026-12 / awal 2027 |
@@ -56,7 +56,7 @@ Laravel 12/13 (aktual di repo: `laravel/framework ^13.17`, `php ^8.3`) · Blade 
 | Container engine | Podman + `podman-compose` | Docker Engine + `docker compose` |
 | Alamat | localhost | LAN `192.168.1.25` |
 
-### Kondisi server produksi (baseline PRD, **belum diverifikasi ulang di sesi ini**)
+### Kondisi server produksi (baseline PRD; diverifikasi ulang 2026-12-19, lihat "Hasil audit" di bawah)
 
 | Komponen | Kondisi | Kebijakan |
 |---|---|---|
@@ -71,6 +71,28 @@ Laravel 12/13 (aktual di repo: `laravel/framework ^13.17`, `php ^8.3`) · Blade 
 | Cloudflare Tunnel | `/etc/cloudflared/config.yml` (service `cloudflared`) | Tambah ingress ke `http://127.0.0.1:8088` |
 
 **Layanan eksisting yang TIDAK boleh terganggu & TIDAK boleh terjangkau klien:** `katiber_app`, `katiber_db`, `portainer`, Cockpit `9090`. Uji regresi: `katiberlsmacut.my.id` harus tetap 200 OK.
+
+### Hasil audit aktual VivoBook (2026-12-19 18:37 WIB, read-only)
+
+Sumber: output terminal pengguna di `hadikosyah-VivoBook-14-ASUS-Laptop-X441MAR-X441MA`.
+
+| Item | Hasil terukur | Status vs PRD |
+|---|---|---|
+| RAM (`free -h`) | total `3,6Gi`, used `827Mi`, free `908Mi`, buff/cache `2,3Gi`, **available `2,8Gi`** | **Lebih rendah** dari target `~3,1–3,2 GiB` |
+| Swap | hanya `/swapfile` `4G`, used `170,4M`, prio `-1`; **tidak ada zram** | Sesuai baseline, zram belum dikerjakan |
+| Disk | `/dev/sda2` `916G`, used `36G`, avail `834G`, mount `/` (`/srv` ada di filesystem yang sama) | Sesuai |
+| `katiber_app` | `katiber-app:custom`, `0.0.0.0:8081->8080` (+ `[::]`), `153,6 MiB`, healthy, `mem=0` (tanpa limit), `restart=unless-stopped` | Port belum di-hardening, limit belum dipasang |
+| `katiber_db` | `mariadb:10.11`, `127.0.0.1:3306`, `48,59 MiB`, `mem=0`, `restart=unless-stopped` | Binding sudah benar; limit belum dipasang |
+| `portainer` | `0.0.0.0:9000` (+ `[::]`), `71,85 MiB`, `mem=0`, **`restart=always`**, running (up 11 hari) | Port belum di-hardening; policy `always` bertentangan dengan "matikan saat idle" |
+| `open-webui` | `Exited (137)` sekitar 1 jam sebelum audit, `restart=no`, `mem=0` | Sesuai (mati, tidak auto-restart) |
+| Listener (`ss`) | `0.0.0.0:22`, `0.0.0.0:9000`, `0.0.0.0:8081`, `127.0.0.1:3306`, `*:9090` (Cockpit semua interface). **`:8088` belum ada** | Sesuai rencana; perlu hardening |
+| `DOCKER-USER` | chain ada tapi **kosong** (`-N DOCKER-USER` saja, tanpa rule) | Isolasi tenant belum ada |
+| Service | `cloudflared`, `tailscaled`, `docker` semua `active` | Sesuai |
+| Cloudflare Tunnel | config lokal (`/etc/cloudflared/config.yml`), ingress: `katiberlsmacut.my.id → http://localhost:8081`, `ai.gilanglab.web.id → http://localhost:3000`, fallback `http_status:404`. File kredensial tunnel ada di `~/.cloudflared/` | **Belum ada ingress ke `:8088` maupun wildcard** |
+| `/srv/paas` | **belum ada**; `/srv` kosong, milik `root` | Belum dibuat |
+| `katiberlsmacut.my.id` | `HTTP/2 200` | Baseline regresi OK |
+
+**Selisih RAM:** `used` `827Mi` dikurangi jumlah `docker stats` tiga container (`~274,5 MiB`) menyisakan `~550 MiB` untuk OS + daemon (perkiraan kasar), lebih besar dari asumsi PRD `~450 MiB`. Anggaran tenant `~2,200 MiB` perlu dihitung ulang setelah zram dan hardening (lihat Bagian 7).
 
 ### Anggaran RAM (total `~3,735 MiB`)
 
@@ -160,12 +182,13 @@ app/Services/     # Docker, Caddy, Database, Deploy, Domain, Backup (lihat PRD b
 Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fase 0 harus **diverifikasi langsung di VivoBook** sebelum dicentang.
 
 ### Fase 0 — Hardening & Optimasi Server (VivoBook)
-- [ ] `open-webui` `restart=no` dan mati
-- [ ] zram aktif (1–2 GiB, `zstd`, prio `100` > `/swapfile` `-1`)
-- [ ] `katiber_app` → `127.0.0.1:8081:8080` + limit `384m`; `katiber_db` limit `256m`; `portainer` → `127.0.0.1:9000:9000`
-- [ ] Rule `DOCKER-USER` pemblokir tenant → LAN/Tailscale/port sensitif
-- [ ] `/srv/paas/infra/compose.yaml` (`caddy`, `docker_socket_proxy`, `paas_shared_db`) + image `gilanglab/laravel-tenant:8.3` & `8.4`
+- [x] `open-webui` `restart=no` dan mati *(terverifikasi 2026-12-19: `restart=no`, `Exited (137)`)*
+- [ ] zram aktif (1–2 GiB, `zstd`, prio `100` > `/swapfile` `-1`) *(audit: belum ada, hanya `/swapfile`)*
+- [ ] `katiber_app` → `127.0.0.1:8081:8080` + limit `384m`; `katiber_db` limit `256m`; `portainer` → `127.0.0.1:9000:9000` *(audit: 8081 dan 9000 masih `0.0.0.0`; semua `mem=0`)*
+- [ ] Rule `DOCKER-USER` pemblokir tenant → LAN/Tailscale/port sensitif *(audit: chain kosong; lihat catatan INPUT di Bagian 7)*
+- [ ] `/srv/paas/infra/compose.yaml` (`caddy`, `docker_socket_proxy`, `paas_shared_db`) + image `gilanglab/laravel-tenant:8.3` & `8.4` *(audit: `/srv/paas` belum ada)*
 - **DoD:** `free -h` available `~3,1 GiB`; `katiberlsmacut.my.id` 200 OK; container dummy gagal ping/curl ke `192.168.1.25:9090` & `127.0.0.1:3306`.
+- **Ukur saat ini:** available `2,8 GiB` (belum memenuhi `~3,1`), `katiberlsmacut.my.id` 200 OK (memenuhi), uji isolasi belum dilakukan. Target RAM `~3,1 GiB` perlu dikonfirmasi ulang pemilik setelah zram + portainer dimatikan (Bagian 7).
 
 ### Fase 1 — MVP Portal & Deploy Manual (Dev LOQ → Deploy VivoBook)
 - [x] Skeleton Laravel 13 ter-commit di root repo (ADR-10)
@@ -195,19 +218,29 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ## 6. Daftar Tugas Berikutnya (Exact Next Actions)
 
-*(Selesai: inisialisasi repo `7839c1b`; validasi skeleton PHP 8.3 + selaraskan MariaDB dev `eb89109`.)*
+*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook utama 2026-12-19.)*
 
-1. **Audit baseline VivoBook (read-only, tanpa mengubah apa pun).**
-   Jalankan perintah server di Bagian 8 via SSH/Tailscale, ringkas hasilnya ke Session Log.
-   **Selesai bila:** kondisi nyata `open-webui`, swap/zram, binding port, limit memori, dan `/etc/cloudflared/config.yml` tercatat; setiap checkbox Fase 0 diberi status berdasarkan bukti.
+1. **Lengkapi audit VivoBook (read-only; data yang masih kurang sebelum mengubah server).**
+   Jalankan di VivoBook dan tempel hasilnya:
+   ```bash
+   head -3 /etc/os-release; uname -r
+   docker version --format '{{.Server.Version}}'; docker compose version
+   iptables -V; sudo iptables -S INPUT; sudo iptables -S FORWARD
+   systemctl is-active ufw firewalld 2>&1
+   docker network ls
+   docker inspect -f '{{.Name}} cfg={{index .Config.Labels "com.docker.compose.project.config_files"}} dir={{index .Config.Labels "com.docker.compose.project.working_dir"}}' katiber_app katiber_db portainer
+   sudo ss -tlnp | grep ':3000'
+   ls /sys/module/zram 2>&1; modinfo zram 2>&1 | head -2; dpkg -l | grep -i zram
+   ```
+   **Selesai bila:** OS, versi Docker/Compose, backend iptables, firewall host (ufw/firewalld), cara container eksisting dibuat (compose file atau `docker run`), siapa yang mendengarkan `:3000`, dan ketersediaan zram tercatat di Bagian 3.
 
 2. **Fase 0a: zram + hardening container eksisting.**
-   Lokasi: VivoBook (`/etc/systemd/zram-generator.conf` atau setara; compose `katiber`/`portainer`). Simpan salinan config yang diubah ke `infra/server-notes/`.
-   **Selesai bila:** `swapon --show` menampilkan zram prio `100` di atas `/swapfile`; `docker ps` menunjukkan `127.0.0.1:8081` dan `127.0.0.1:9000`; `docker stats` menunjukkan limit `384m`/`256m`; `katiberlsmacut.my.id` tetap 200.
+   Lokasi: VivoBook (`/etc/systemd/zram-generator.conf` atau setara; compose `katiber`/`portainer` sesuai hasil #1). **Cadangkan dulu** compose/perintah `docker run` asli ke `infra/server-notes/`. Perubahan: zram prio `100`; `katiber_app` `127.0.0.1:8081:8080` + `384m`; `katiber_db` `256m`; `portainer` `127.0.0.1:9000:9000`, `restart` bukan `always`, dan dimatikan saat idle. Ubah satu container per langkah, cek `katiberlsmacut.my.id` tiap kali.
+   **Selesai bila:** `swapon --show` menampilkan zram prio `100` di atas `/swapfile`; `ss -tlnp` menunjukkan `127.0.0.1:8081` dan `127.0.0.1:9000`; `docker inspect` menunjukkan `mem` terisi; `katiberlsmacut.my.id` tetap 200; `free -h` available dicatat ulang.
 
-3. **Fase 0b: `infra/compose.yaml` + rule `DOCKER-USER`.**
-   Lokasi: `infra/compose.yaml` (deploy ke `/srv/paas/infra/`), `infra/firewall/docker-user.sh` (persisten via systemd unit). Isi: `paas_caddy` (`:8088`, `auto_https off`), `docker_socket_proxy` (hanya `CONTAINERS`, `IMAGES`, `NETWORKS`, `VOLUMES`, `POST`, `INFO`), `paas_shared_db` (`mariadb:10.11`, `buffer_pool=64M`, `256m`); network `paas_ctrl`, `paas_docker_net`, `paas_db_net` (`internal: true`). Selesaikan dulu ambiguitas `ICC=false` (Bagian 7). Harus jalan di Podman lokal (ADR-09).
-   **Selesai bila:** `compose up` sukses di LOQ (Podman) dan VivoBook (Docker); container dummy di subnet tenant gagal curl ke `192.168.1.25:9090` dan `127.0.0.1:3306`.
+3. **Fase 0b: `infra/compose.yaml` + firewall isolasi tenant.**
+   Lokasi: `infra/compose.yaml` (deploy ke `/srv/paas/infra/`, buat `/srv/paas` dengan `sudo`), `infra/firewall/` (persisten via systemd unit). Isi: `paas_caddy` (`:8088`, `auto_https off`), `docker_socket_proxy` (hanya `CONTAINERS`, `IMAGES`, `NETWORKS`, `VOLUMES`, `POST`, `INFO`), `paas_shared_db` (`mariadb:10.11`, `buffer_pool=64M`, `256m`); network `paas_ctrl`, `paas_docker_net`, `paas_db_net` (`internal: true`). Firewall: rule `DOCKER-USER` (lalu lintas yang diteruskan, ke LAN/Tailscale) **dan** rule `INPUT` pada interface bridge Docker (ke port host `22`, `9090`, dst.; lihat Bagian 7). Selesaikan dulu ambiguitas `ICC=false`. Harus jalan di Podman lokal (ADR-09).
+   **Selesai bila:** `compose up` sukses di LOQ (Podman) dan VivoBook (Docker); container dummy di subnet tenant gagal curl ke `192.168.1.25:9090`, ke gateway bridge `:22`/`:9090`, dan `127.0.0.1:3306`.
 
 4. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
    Lokasi: `images/tenant/Dockerfile` (+ `php-fpm.conf`, `php.ini`). Basis `katiber-app:custom`; user `www-data` uid 1000; `pm = ondemand`, `pm.process_idle_timeout = 10s`, `opcache.enable=1`, `memory_limit=128M`; ekstensi `pdo_mysql mbstring xml curl zip gd intl bcmath exif`; listen `:8080`.
@@ -215,7 +248,7 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 5. **Fase 1a (paralel, di LOQ): fondasi domain portal.**
    Lokasi: `database/migrations/`, `database/seeders/`, `app/Models/`. Tambah kolom `role`/`status` pada `users`, migrasi `plans`, `subscriptions`, `projects`, `project_domains`, `deployments`, `backups`, `audit_logs` sesuai PRD bag. 7, plus `PlanSeeder` (`Starter`, `Standard`, `Pro`). Tulis feature test untuk seeder dan constraint unik (`slug`, `domain`, `container_name`).
-   **Selesai bila:** `php artisan migrate:fresh --seed` sukses di DB `mariadb:10.11` dev, `php artisan test` hijau di container PHP 8.3, dan skema cocok dengan PRD bag. 7.
+   **Selesai bila:** `php artisan migrate:fresh --seed` sukses di DB `mariadb:10.11` dev, `php artisan test` hijau di container PHP 8.3, skema cocok dengan PRD bag. 7.
 
 ---
 
@@ -239,6 +272,17 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 - **Izin Docker Socket Proxy:** `POST=1` + `CONTAINERS=1` memungkinkan pembuatan container dengan bind mount/`Privileged` karena proxy tidak memfilter isi body. Mitigasi harus ada di `DockerProxyClient` (hanya membuat container dari template yang divalidasi: tanpa `Privileged`, `HostConfig.Binds` allowlist `/srv/paas/tenants/{id}/…`, `no-new-privileges`). Konfirmasi ke pemilik saat Fase 1.
 - **`paas_db_net` "ICC=false":** PRD menyebut `internal: true`, `ICC=false`, sekaligus tenant harus bisa menjangkau DB-nya. `ICC=false` pada bridge yang sama memblokir tenant → `paas_shared_db`. Putuskan di Fase 0b (kemungkinan: `internal: true` saja, isolasi lewat grant per-user DB). Catat keputusan sebagai ADR-10 bila disepakati.
 - **Penamaan:** `paas_worker` dan `paas_portal` disebut sebagai container terpisah di topologi; konfirmasi apakah satu image dengan dua command.
+
+### Gotchas dari audit server (2026-12-19)
+
+- **`DOCKER-USER` tidak menjangkau lalu lintas container → host.** Chain itu hanya memfilter paket yang di-*forward* (container → LAN/Tailscale/internet). Akses container ke layanan di host sendiri (via IP gateway bridge, mis. `172.x.0.1:22` atau `:9090`) melewati chain `INPUT`. Karena `22`, `9090`, dan (saat ini) `8081`/`9000` mendengarkan di semua interface, ADR-05 perlu diimplementasikan dengan **`DOCKER-USER` + rule `INPUT` pada interface bridge Docker**, di samping men-*bind* layanan ke `127.0.0.1`. Isi ADR-05 tidak diubah; ini detail implementasi.
+- **Cockpit `*:9090` mendengarkan di semua interface.** Bukan lewat tunnel (config `cloudflared` tidak mengeksposnya), tetapi masih terjangkau dari jaringan Docker sampai rule `INPUT` dipasang.
+- **Portainer `restart=always`:** akan hidup lagi setelah reboot meski dimatikan manual (`71,85 MiB`). Ubah `restart` sebelum menganggapnya "dimatikan saat idle".
+- **Selisih RAM:** available `2,8 GiB` vs target PRD `~3,1–3,2 GiB`; OS + daemon terukur `~550 MiB` (PRD `450`). Hitung ulang anggaran tenant `~2,200 MiB` setelah zram + portainer mati; jangan menjanjikan 4–6 slot sebelum angkanya diukur. Keputusan menurunkan DoD ada di pemilik.
+- **`open-webui` baru saja keluar `137` (~1 jam sebelum audit).** `137` = `SIGKILL`; penyebab (OOM-killer atau dimatikan manual) belum dipastikan. Jangan dinyalakan lagi sebelum RAM bertambah.
+- **Ingress `ai.gilanglab.web.id → localhost:3000` sudah usang** (open-webui mati). Tidak ada di PRD; saat ini kemungkinan menghasilkan error gateway. Jangan dihapus tanpa persetujuan pemilik. Saat menambah ingress wildcard `*.gilanglab.web.id → http://127.0.0.1:8088`, letakkan **setelah** hostname spesifik (`katiberlsmacut.my.id`, `ai.…`) dan **sebelum** `http_status:404`; cloudflared memakai aturan pertama yang cocok. Wildcard DNS `*.gilanglab.web.id` (CNAME ke tunnel) juga perlu dibuat di Cloudflare; record spesifik `ai.` tetap diutamakan.
+- **File kredensial tunnel** ada di `~/.cloudflared/<tunnel-id>.json`. Jangan pernah masuk repo; selalu `.gitignore`.
+- **`/srv/paas` belum ada** dan `/srv` milik `root`: pembuatan butuh `sudo` dan keputusan kepemilikan/permission (uid 1000 untuk tenant, uid portal) sebelum bind mount.
 
 ### Gotchas dari kondisi repo aktual (2026-12-19)
 
@@ -303,3 +347,4 @@ Di **akhir setiap sesi coding**, sebelum selesai:
 | 2026-12-19 | #0 | Inisialisasi `HANDOFF.md` dari `PRD.md`. Inspeksi repo: hanya `prd.md` (24.594 byte), bukan git repo, tanpa kode/config. Progres dicatat **0%**. Tidak ada kode aplikasi yang ditulis. | `HANDOFF.md` (baru) | `prd.md` bernama huruf kecil, perlu rename ke `PRD.md`. Status server tidak bisa diverifikasi dari sesi ini. 3 catatan ambiguitas PRD dicatat di Bagian 7. |
 | 2026-12-19 | #1 | Repo di-`git init -b main`, `prd.md` → `PRD.md`, commit awal `7839c1b` (63 file: skeleton Laravel 13 + `PRD.md` + `HANDOFF.md`). `HANDOFF.md` disinkronkan: inventaris repo, ADR-10 (portal di root), progres Fase 1 (skeleton `[x]`), Exact Next Actions, gotchas baru. Belum ada perubahan di server produksi. | `HANDOFF.md` (update) | Selisih PHP host 8.5.13 vs target 8.3/8.4; dev `mariadb:11` vs prod `10.11`; Laravel Boost (`AGENTS.md`/`CLAUDE.md`) belum diputuskan. Isi `package.json` & hasil `php artisan test` belum diverifikasi. |
 | 2026-12-19 | #2 | Validasi skeleton di container PHP 8.3.38: `composer check-platform-reqs` sukses, `composer validate` valid, `php artisan test` 2 lulus. Commit `eb89109`: `mariadb:11` → `10.11` di `compose.yaml`, `config.platform.php = 8.3.0` (lock hanya berubah `content-hash` + `platform-overrides`). Exact Next Actions digeser: audit VivoBook jadi #1, ditambah Fase 1a. | `HANDOFF.md` (update) | Pager `less` Git sempat menahan output; `core.pager=cat` sudah diset global di LOQ. Belum diverifikasi: `package.json`, Pint, `podman-compose up`. |
+| 2026-12-19 | #3 | Audit baseline VivoBook (read-only, 18:37 WIB). Terverifikasi: `open-webui` mati `restart=no`, `katiberlsmacut.my.id` 200, `katiber_db` loopback-only. Belum ada: zram, limit memori semua container (`mem=0`), `/srv/paas`, rule `DOCKER-USER` (chain kosong), ingress `:8088`. `HANDOFF.md`: tabel Hasil audit (Bagian 3), checkbox Fase 0 beranotasi, Next Actions disusun ulang (lengkapi audit → hardening → infra → image → Fase 1a), gotchas audit. | `HANDOFF.md` (update) | available RAM `2,8 GiB` < target `~3,1`; `portainer restart=always`; `8081`/`9000` masih `0.0.0.0`; Cockpit `*:9090`; `DOCKER-USER` saja tak menjangkau container→host (butuh `INPUT`); ingress `ai.gilanglab.web.id → :3000` usang. Belum diketahui: OS, versi Docker, backend iptables, cara container eksisting dibuat. |
