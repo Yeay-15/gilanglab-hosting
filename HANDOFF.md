@@ -1,0 +1,264 @@
+# HANDOFF — GilangLab Hosting (Mini-PaaS Laravel Self-Hosted)
+
+> Single Source of Truth lintas sesi pengembangan. Baca file ini **sebelum** menyentuh apa pun, update **sebelum** sesi berakhir.
+
+## 1. Header & Snapshot Status
+
+| Item | Nilai |
+|---|---|
+| **Tanggal update terakhir** | 2026-12-19 |
+| **Fase aktif** | Fase 0 — belum dimulai (pra-inisialisasi) |
+| **Status keseluruhan** | **0%** — repo belum berisi kode, config, maupun git history. Hanya ada dokumen PRD. |
+| **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0). Catatan: file saat ini bernama `prd.md` (huruf kecil), rename ke `PRD.md` adalah Exact Next Action #1. |
+| **Pemilik produk** | Gilang Akbar Hadikosyah |
+| **Target rilis** | 2026-12 / awal 2027 |
+
+**Aturan emas:** jika `HANDOFF.md` dan `PRD.md` bertentangan soal fakta teknis, `PRD.md` menang. Jika bertentangan soal *progres*, kondisi nyata repo/server menang, lalu perbaiki `HANDOFF.md`.
+
+---
+
+## 2. Ringkasan Proyek & Keputusan Terkunci
+
+**Apa ini:** Mini-PaaS khusus Laravel. Klien memilih paket, menautkan repo Git (public/private), sistem auto-deploy ke container Docker terisolasi + 1 DB MariaDB terisolasi, klien kelola `.env`/log/domain dari dashboard ringkas ala cPanel. Target: project kuliah, portofolio, UMKM kecil. Tanpa SLA enterprise.
+
+**Non-tujuan (jangan diusulkan):** mail server, DNS authoritative, FTP, SSH host untuk klien, runtime non-PHP di MVP, panel all-in-one.
+
+### ADR (terkunci, jangan dibuka ulang tanpa persetujuan pemilik)
+
+- [ ] ➜ semua poin di bawah **sudah diputuskan**; checklist ini adalah *aturan yang harus dipatuhi*, bukan progres.
+
+- **ADR-01** Custom Laravel ringan. **JANGAN usulkan Coolify / Dokploy / CapRover** (overhead RAM terlalu besar).
+- **ADR-02** **Tanpa Redis.** Queue, cache, session, atomic lock = driver `database` (MariaDB). Worker `concurrency=1`.
+- **ADR-03** **1 `paas_shared_db`** (MariaDB 10.11) untuk semua tenant: DB + user unik per tenant dengan grant ketat. Bukan 1 container DB per klien.
+- **ADR-04** **DILARANG mount `/var/run/docker.sock` ke `paas_portal`/`paas_worker`.** Wajib lewat `tecnativa/docker-socket-proxy` di `paas_docker_net`.
+- **ADR-05** Firewall chain **`DOCKER-USER`**: blokir subnet tenant ke `192.168.1.0/24`, `100.64.0.0/10`, dan port host `22`, `3306`, `9000`, `9090`.
+- **ADR-06** Subdomain **level-1** `{slug}.gilanglab.web.id` (bukan `*.app.…`) agar Cloudflare Universal SSL gratis berlaku tanpa ACM.
+- **ADR-07** Input user (`slug`, `git_repo_url`, `git_branch`, `domain`) divalidasi **regex allowlist** + dieksekusi via **Symfony `Process` array argumen** (tanpa interpolasi shell). URL Git hanya `https://` atau `git@github.com:` / `git@gitlab.com:`; blokir `file://`, `ext::`, IP private/loopback (anti SSRF).
+- **ADR-08** `--memory-swap` **= `--memory`** pada setiap container klien.
+- **ADR-09** Dev parity: lokal **Podman / `podman-compose`** (Fedora 45), produksi **Docker Engine / `docker compose`**. Compose harus standar OCI/Compose v3, tanpa fitur khusus satu engine.
+
+### Stack terkunci
+
+Laravel 12/13 (PHP 8.3/8.4) · Blade + Tailwind + DaisyUI + Alpine.js (tanpa SPA) · Caddy 2 Alpine (`auto_https off`, listen `:8088`, di belakang Cloudflare Tunnel) · MariaDB 10.11 · `tecnativa/docker-socket-proxy` · image tenant `gilanglab/laravel-tenant:8.3` & `:8.4` (basis `katiber-app:custom`).
+
+---
+
+## 3. Realitas Server & Inventaris Environment
+
+### Dev vs Prod
+
+| | **Dev (lokal)** | **Produksi** |
+|---|---|---|
+| Mesin | Lenovo LOQ 15IRX9 | Asus VivoBook 14 X441MA |
+| Hostname | — | `hadikosyah-VivoBook-14-ASUS-Laptop-X441MAR-X441MA` |
+| OS | Fedora Linux 45 | (Linux, Docker Engine + Compose) |
+| Container engine | Podman + `podman-compose` | Docker Engine + `docker compose` |
+| Alamat | localhost | LAN `192.168.1.25` |
+
+### Kondisi server produksi (baseline PRD, **belum diverifikasi ulang di sesi ini**)
+
+| Komponen | Kondisi | Kebijakan |
+|---|---|---|
+| RAM | `3,6 GiB` (`3,647 GiB` di Docker); tersisa `~3,1–3,2 GiB` setelah `open-webui` mati | Jangan overcommit |
+| Swap | `/swapfile` `4,0 GiB` di HDD, prio `-1` | **Wajib zram** prioritas tinggi |
+| Disk | `/dev/sda2` `916 GiB`, kosong `834 GiB` (HDD) | Bottleneck = **IOPS**, bukan kapasitas |
+| `katiber_app` | `katiber-app:custom`, `0.0.0.0:8081->8080`, `154 MiB` | Ubah ke `127.0.0.1:8081:8080`, limit `384m`; jadi basis image tenant |
+| `katiber_db` | `mariadb:10.11`, `127.0.0.1:3306`, `48,55 MiB` | Limit `256m`; **tenant dilarang mengakses** |
+| `portainer` | `0.0.0.0:9000->9000`, `71,85 MiB` | Ubah ke `127.0.0.1:9000:9000`, matikan saat idle |
+| `open-webui` | `Exited (137)` | Biarkan mati (`restart=no`) |
+| Cockpit | `https://192.168.1.25:9090/` | LAN/Tailscale only; blokir dari network tenant & tunnel |
+| Cloudflare Tunnel | `/etc/cloudflared/config.yml` (service `cloudflared`) | Tambah ingress ke `http://127.0.0.1:8088` |
+
+**Layanan eksisting yang TIDAK boleh terganggu & TIDAK boleh terjangkau klien:** `katiber_app`, `katiber_db`, `portainer`, Cockpit `9090`. Uji regresi: `katiberlsmacut.my.id` harus tetap 200 OK.
+
+### Anggaran RAM (total `~3,735 MiB`)
+
+| Lapisan | Estimasi | Limit |
+|---|---|---|
+| OS Host + daemon | `~450 MiB` | — |
+| `katiber_app` + `katiber_db` | `~203 MiB` | `384` + `256 MiB` |
+| `portainer` | `0` (idle) | `128 MiB` bila nyala |
+| Caddy | `~40 MiB` | `96 MiB` |
+| Docker Socket Proxy | `~20 MiB` | `64 MiB` |
+| Portal Laravel + worker (1 proc) | `~140 MiB` | `320 MiB` |
+| `paas_shared_db` (`buffer_pool=64M`) | `~80 MiB` | `256 MiB` |
+| Headroom OS / page cache | `~500 MiB` | — |
+| **Kapasitas bersih tenant** | **`~2,200 MiB`** | aman 4–6 project aktif |
+
+### Paket (ringkas)
+
+| | Starter | Standard | Pro |
+|---|---|---|---|
+| RAM / CPU | `256 MB` / `0.5` | `384 MB` / `0.75` | `512 MB` / `1.0` |
+| Disk | `2 GB` | `5 GB` | `10 GB` |
+| `pm.max_children` (`ondemand`) | `3` | `4` | `5` |
+| Custom domain | tidak | 1 | hingga 2 |
+| Backup R2 | mingguan DB | harian DB | harian DB + storage |
+| Slot aman server | maks 6 | maks 5 | maks 4 |
+
+Fase 1: harga hanya katalog, aktivasi manual oleh admin. Payment gateway di Fase 3.
+
+### Topologi jaringan (ringkas)
+
+- `Internet → Cloudflare → cloudflared → 127.0.0.1:8088 → paas_caddy`
+- Caddy → `paas_portal` (panel) dan `tenant_{id}_app:8080` via `tenant_{id}_net`.
+- Kontrol internal (tidak terjangkau tenant): `paas_ctrl` (→ `caddy:2019`), `paas_docker_net` (→ `docker_socket_proxy:2375`), `paas_db_net` (`internal: true`, → `paas_shared_db`).
+- Volume tenant: `/srv/paas/tenants/{id}/{current,shared,releases}`; log deploy: `/srv/paas/logs/deploys/{deployment_id}.log`; backup lokal sementara: `/srv/paas/backups`.
+
+---
+
+## 4. Inventaris File/Struktur Repo Saat Ini
+
+Hasil inspeksi aktual (2026-12-19):
+
+```
+./
+└── prd.md          # 24.594 byte, satu-satunya file. Akan di-rename → PRD.md
+```
+
+- **Bukan git repository** (tidak ada `.git`, tidak ada commit).
+- **Belum ada:** `paas_portal/`, `infra/`, `compose.yaml`, `Dockerfile`, `.gitignore`, `.env.example`, migrasi, seeder, test, CI.
+- Tidak ada konfigurasi server yang bisa diverifikasi dari repo ini. Seluruh status server di Bagian 3 berasal dari PRD, **bukan** hasil cek langsung.
+
+**Struktur target (rencana, belum ada):**
+
+```
+PRD.md  HANDOFF.md
+infra/            # compose.yaml (caddy, docker_socket_proxy, paas_shared_db), caddy/, mariadb/, firewall/
+images/tenant/    # Dockerfile gilanglab/laravel-tenant (8.3, 8.4)
+paas_portal/      # aplikasi Laravel
+docs/             # panduan klien (TrustProxies, dll.)
+```
+
+---
+
+## 5. Status Progres Per Fase
+
+Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fase 0 harus **diverifikasi langsung di VivoBook** sebelum dicentang.
+
+### Fase 0 — Hardening & Optimasi Server (VivoBook)
+- [ ] `open-webui` `restart=no` dan mati
+- [ ] zram aktif (1–2 GiB, `zstd`, prio `100` > `/swapfile` `-1`)
+- [ ] `katiber_app` → `127.0.0.1:8081:8080` + limit `384m`; `katiber_db` limit `256m`; `portainer` → `127.0.0.1:9000:9000`
+- [ ] Rule `DOCKER-USER` pemblokir tenant → LAN/Tailscale/port sensitif
+- [ ] `/srv/paas/infra/compose.yaml` (`caddy`, `docker_socket_proxy`, `paas_shared_db`) + image `gilanglab/laravel-tenant:8.3` & `8.4`
+- **DoD:** `free -h` available `~3,1 GiB`; `katiberlsmacut.my.id` 200 OK; container dummy gagal ping/curl ke `192.168.1.25:9090` & `127.0.0.1:3306`.
+
+### Fase 1 — MVP Portal & Deploy Manual (Dev LOQ → Deploy VivoBook)
+- [ ] Project Laravel `paas_portal`, auth, role admin/client, migrasi & seeder `plans`
+- [ ] Alur langganan manual + indikator slot RAM
+- [ ] CRUD project + validasi slug + auto-provision DB + editor `.env` terenkripsi
+- [ ] Queue worker `deploys` (serial): clone public → composer → symlink atomik → spawn container → route Caddy
+- [ ] Dashboard dasar: status, RAM/CPU, log deploy (polling), Restart/Stop/Deploy
+- **DoD:** 1 repo GitHub public ter-deploy di `{slug}.gilanglab.web.id`, container `256m`, terisolasi dari `katiber_db`.
+
+### Fase 2 — Git Private, Webhook, Custom Domain, Rollback
+- [ ] Generator SSH deploy key `ed25519`
+- [ ] Webhook `POST /webhooks/github/{project:slug}` (`X-Hub-Signature-256`)
+- [ ] Verifikasi TXT + custom domain (CNAME + opsional Cloudflare for SaaS)
+- [ ] Fallback builder Node (`node:22-alpine`, `nice`/`ionice`, `512m`)
+- [ ] Rollback 1-klik + tail `laravel.log` + tracking disk harian
+- **DoD:** push ke repo private auto-deploy; custom domain HTTPS; rollback `< 15 detik`.
+
+### Fase 3 — Operasional & Komersialisasi Ringan
+- [ ] Backup harian ke Cloudflare R2 + notifikasi Telegram
+- [ ] File Manager on-demand (idle 15 menit) + export dump DB
+- [ ] Payment gateway (Midtrans/Tripay/Mayar) + auto-suspend
+- [ ] Monitoring admin terpadu
+- **DoD:** backup terunggah ke R2 + uji restore sukses; langganan expired → container suspend + halaman *Suspended*.
+
+---
+
+## 6. Daftar Tugas Berikutnya (Exact Next Actions)
+
+1. **Inisialisasi repo.**
+   Lokasi: root repo. Command: `git init -b main && git mv prd.md PRD.md` (atau `mv` jika belum tracked), buat `.gitignore` (`.env`, `vendor/`, `node_modules/`, `*.log`, `/srv`-artefak), lalu commit awal berisi `PRD.md` + `HANDOFF.md`.
+   **Selesai bila:** `git log --oneline` menampilkan ≥1 commit dan `ls` menunjukkan `PRD.md` (huruf besar).
+
+2. **Audit baseline VivoBook (read-only, tanpa mengubah apa pun).**
+   Jalankan seluruh perintah di Bagian 8 (server) via SSH/Tailscale, tempel ringkasan hasil ke Session Log.
+   **Selesai bila:** kondisi nyata `open-webui`, swap/zram, binding port, limit memori, dan isi `/etc/cloudflared/config.yml` tercatat; tiap checkbox Fase 0 diberi status berdasarkan bukti.
+
+3. **Fase 0a: zram + hardening container eksisting.**
+   Lokasi: VivoBook (`/etc/systemd/zram-generator.conf` atau setara; compose `katiber`/`portainer` eksisting). Simpan salinan config yang diubah ke `infra/server-notes/` di repo.
+   **Selesai bila:** `swapon --show` memperlihatkan zram prio `100` di atas `/swapfile`; `docker ps` menunjukkan `127.0.0.1:8081` dan `127.0.0.1:9000`; `docker stats` menunjukkan limit `384m`/`256m`; `katiberlsmacut.my.id` tetap 200.
+
+4. **Fase 0b: `infra/compose.yaml` + rule `DOCKER-USER`.**
+   Lokasi: `infra/compose.yaml` di repo (deploy ke `/srv/paas/infra/`), `infra/firewall/docker-user.sh` (persisten via systemd unit). Berisi `paas_caddy` (`:8088`, `auto_https off`), `docker_socket_proxy` (hanya `CONTAINERS`, `IMAGES`, `NETWORKS`, `VOLUMES`, `POST`, `INFO`), `paas_shared_db` (`mariadb:10.11`, `buffer_pool=64M`, limit `256m`); network `paas_ctrl`, `paas_docker_net`, `paas_db_net` (`internal: true`). Harus bisa jalan di Podman lokal (ADR-09).
+   **Selesai bila:** `compose up` sukses di LOQ (Podman) dan VivoBook (Docker); container dummy di subnet tenant gagal curl ke `192.168.1.25:9090` dan `127.0.0.1:3306`.
+
+5. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
+   Lokasi: `images/tenant/Dockerfile` (+ `php-fpm.conf`, `php.ini`). Basis `katiber-app:custom`; user `www-data` uid 1000; `pm = ondemand`, `pm.process_idle_timeout = 10s`, `opcache.enable=1`, `memory_limit=128M`; ekstensi `pdo_mysql mbstring xml curl zip gd intl bcmath exif`; listen `:8080`.
+   **Selesai bila:** kedua tag ter-build dan `docker run --memory=256m --memory-swap=256m …` menyajikan halaman Laravel dummy di `:8080` sebagai non-root. Setelah ini baru mulai Fase 1 (`paas_portal`).
+
+---
+
+## 7. Keamanan & Gotchas Kritis
+
+- **Command Injection:** semua panggilan `git`/`docker`/`mysqldump`/`composer` memakai `Symfony\Component\Process\Process` dengan **array argumen**. Tidak ada `shell_exec`, backtick, atau string yang diinterpolasi (ADR-07).
+- **SSRF URL Git:** allowlist skema; tolak `file://`, `ext::`, host IP private/loopback/link-local; resolve DNS lalu cek ulang IP hasil resolve sebelum clone.
+- **Deploy key SSH:** file sementara permission `0600`, **dihapus segera** setelah clone; private key tersimpan terenkripsi `APP_KEY`.
+- **Webhook:** verifikasi `X-Hub-Signature-256` dengan `hash_equals`; filter event `push` + branch; balas `202` lalu enqueue.
+- **`DOCKER-USER` chain** (ADR-05): rule harus **persisten setelah reboot** dan di-uji dengan container dummy; Docker me-reset chain lain, tapi `DOCKER-USER` aman untuk rule kustom.
+- **Cloudflare Universal SSL:** hanya cakup apex + wildcard **level-1**. Jangan pernah membuat hostname level-2 (ADR-06).
+- **Custom domain:** daftarkan ke Caddy **hanya setelah** status `active` (anti domain-hijacking).
+- **PHP-FPM `pm = ondemand`** di semua tenant; jangan ganti ke `dynamic`/`static`.
+- **HDD:** **jangan jalankan `npm run build` / `composer install` paralel.** Queue worker serial `concurrency=1`, bungkus build dengan `nice -n 19 ionice -c3`. Preferensi utama: pakai `public/build/manifest.json` dari repo, lewati build Node.
+- **Disk usage:** hitung `du -sb` via cron per 15 menit, bukan per page load.
+- **Swap:** tanpa zram, tekanan memori akan thrashing ke `/swapfile` di HDD. Jangan nyalakan lagi `open-webui` sebelum RAM ditambah.
+- **Port binding:** tidak ada service internal yang boleh bind `0.0.0.0` (kecuali yang memang dirancang demikian).
+
+### Catatan risiko & ambiguitas PRD (belum ada keputusan, jangan diubah diam-diam)
+
+- **Izin Docker Socket Proxy:** `POST=1` + `CONTAINERS=1` memungkinkan pembuatan container dengan bind mount/`Privileged` karena proxy tidak memfilter isi body. Mitigasi harus ada di `DockerProxyClient` (hanya membuat container dari template yang divalidasi: tanpa `Privileged`, `HostConfig.Binds` allowlist `/srv/paas/tenants/{id}/…`, `no-new-privileges`). Konfirmasi ke pemilik saat Fase 1.
+- **`paas_db_net` "ICC=false":** PRD menyebut `internal: true`, `ICC=false`, sekaligus tenant harus bisa menjangkau DB-nya. `ICC=false` pada bridge yang sama memblokir tenant → `paas_shared_db`. Putuskan di Fase 0b (kemungkinan: `internal: true` saja, isolasi lewat grant per-user DB). Catat keputusan sebagai ADR-10 bila disepakati.
+- **Penamaan:** `paas_worker` dan `paas_portal` disebut sebagai container terpisah di topologi; konfirmasi apakah satu image dengan dua command.
+
+---
+
+## 8. Perintah Verifikasi Standar
+
+### Server (VivoBook)
+```bash
+free -h && swapon --show                     # RAM available ~3,1 GiB; zram prio 100 > /swapfile -1
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+docker stats --no-stream                     # cek limit memori & pemakaian aktual
+docker inspect -f '{{.Name}} mem={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} cpu={{.HostConfig.NanoCpus}}' $(docker ps -q)
+ss -tlnp | grep -E ':(22|3306|8081|8088|9000|9090)\b'   # pastikan binding 127.0.0.1 sesuai
+sudo iptables -S DOCKER-USER                 # rule isolasi tenant terpasang
+df -h /srv /dev/sda2
+systemctl is-active cloudflared && cat /etc/cloudflared/config.yml
+curl -sI https://katiberlsmacut.my.id | head -1    # harus 200
+# Uji isolasi dari container dummy (harus GAGAL / timeout):
+docker run --rm --network <tenant_net_uji> alpine sh -c 'wget -T3 -qO- http://192.168.1.25:9090; wget -T3 -qO- http://127.0.0.1:3306'
+```
+
+### Lokal (LOQ, setelah `paas_portal` ada)
+```bash
+podman-compose -f infra/compose.yaml config -q && podman-compose -f infra/compose.yaml up -d
+cd paas_portal && composer install && php artisan migrate --seed
+php artisan test            # atau ./vendor/bin/pest
+./vendor/bin/pint --test    # lint gaya kode
+```
+
+---
+
+## 9. Protokol Update `HANDOFF.md`
+
+Di **akhir setiap sesi coding**, sebelum selesai:
+
+1. Perbarui **Tanggal update**, **Fase aktif**, dan **Status keseluruhan** (persentase jujur).
+2. Sinkronkan **Inventaris Repo** (Bagian 4) dengan hasil `git status`/`ls -R`; hanya tulis file yang benar-benar ada.
+3. Centang `[x]` **hanya** bila ada bukti (file ada / perintah verifikasi lulus). Jangan mengarang progres.
+4. Tulis ulang **Exact Next Actions** (maks. 5, lengkap lokasi file/command + kriteria selesai).
+5. Tambah kendala/gotcha baru ke Bagian 7; keputusan arsitektur baru ditambahkan sebagai **ADR berikutnya** (ADR-10, dst.).
+6. Tambah satu entri di **Session Log** (di bawah, urut terbaru di bawah).
+7. **Jangan menghapus ADR atau riwayat Session Log.** ADR yang diubah ditandai `SUPERSEDED by ADR-xx`, bukan dihapus.
+
+---
+
+## 10. Session Log
+
+| Tanggal | Sesi | Ringkasan | File berubah | Kendala / Catatan |
+|---|---|---|---|---|
+| 2026-12-19 | #0 | Inisialisasi `HANDOFF.md` dari `PRD.md`. Inspeksi repo: hanya `prd.md` (24.594 byte), bukan git repo, tanpa kode/config. Progres dicatat **0%**. Tidak ada kode aplikasi yang ditulis. | `HANDOFF.md` (baru) | `prd.md` bernama huruf kecil, perlu rename ke `PRD.md`. Status server tidak bisa diverifikasi dari sesi ini. 3 catatan ambiguitas PRD dicatat di Bagian 7. |

@@ -1,0 +1,33 @@
+services:
+  app:
+    # Ganti ke localhost/laravel-php84:latest jika proyek butuh PHP 8.4
+    image: localhost/laravel-php83:latest
+    working_dir: /var/www/html
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    ports:
+      - "8083:8000"   # Geser ke 8083, 8084, dst. jika beberapa proyek jalan bareng
+    volumes:
+      - .:/var/www/html:z
+
+  vite:
+    image: docker.io/library/node:22-alpine
+    working_dir: /var/www/html
+    command: sh -c "[ -d node_modules ] || npm install; npm run dev -- --host"
+    ports:
+      - "5173:5173"   # Geser ke 5174, 5175, dst. jika jalan bareng
+    volumes:
+      - .:/var/www/html:z
+
+  # Opsional: aktifkan blok ini jika butuh MariaDB terisolasi per proyek
+  db:
+    image: docker.io/library/mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: app_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
