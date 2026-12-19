@@ -20,7 +20,7 @@ services:
 
   # Opsional: aktifkan blok ini jika butuh MariaDB terisolasi per proyek
   db:
-    image: docker.io/library/mariadb:11
+    image: docker.io/library/mariadb:10.11
     environment:
       MARIADB_ROOT_PASSWORD: root
       MARIADB_DATABASE: app_db
