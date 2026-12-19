@@ -6,9 +6,9 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-19 (sesi #1) |
+| **Tanggal update terakhir** | 2026-12-19 (sesi #2) |
 | **Fase aktif** | Fase 0 — belum dimulai di server. Di sisi dev: skeleton Laravel 13 sudah ter-commit (awal Fase 1). |
-| **Status keseluruhan** | **~0% fitur.** Repo git sudah ada (`main`, commit `7839c1b`) berisi skeleton Laravel bawaan + `PRD.md` + `HANDOFF.md`. Belum ada kode domain, infra, maupun perubahan di server produksi. |
+| **Status keseluruhan** | **~0% fitur.** Repo git sudah ada (`main`, 3 commit, terakhir `eb89109`) berisi skeleton Laravel bawaan + `PRD.md` + `HANDOFF.md`. Skeleton sudah divalidasi di PHP 8.3.38 (2 test lulus). Belum ada kode domain, infra, maupun perubahan di server produksi. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
 | **Pemilik produk** | Gilang Akbar Hadikosyah |
 | **Target rilis** | 2026-12 / awal 2027 |
@@ -110,13 +110,13 @@ Fase 1: harga hanya katalog, aktivasi manual oleh admin. Payment gateway di Fase
 
 ## 4. Inventaris File/Struktur Repo Saat Ini
 
-Sumber: output terminal pengguna (`git status`, `ls -la`, `cat compose.yaml`, `grep composer.json`), 2026-12-19. Git: branch `main`, **1 commit** `7839c1b` ("chore: init repo with Laravel skeleton, PRD.md, HANDOFF.md"), 63 file ter-track, working tree bersih setelah commit.
+Sumber: output terminal pengguna (`git status`, `ls -la`, `cat compose.yaml`, `grep composer.json`), 2026-12-19. Git: branch `main`, **3 commit**: `7839c1b` (init skeleton + PRD + HANDOFF, 63 file), `5e974d0` (sync HANDOFF), `eb89109` (MariaDB dev → 10.11 + kunci platform PHP 8.3.0). Working tree bersih setelah commit terakhir.
 
 ```
 ./
 ├── PRD.md  HANDOFF.md  README.md  AGENTS.md  CLAUDE.md
 ├── compose.yaml                  # compose DEV bawaan (rincian di bawah), BUKAN infra produksi
-├── composer.json / composer.lock # laravel/framework ^13.17, php ^8.3
+├── composer.json / composer.lock # laravel/framework ^13.17, php ^8.3, config.platform.php = 8.3.0
 ├── package.json / package-lock.json / vite.config.js / .npmrc
 ├── artisan  phpunit.xml  .editorconfig  .gitattributes  .gitignore  .env.example
 ├── app/            Http/Controllers/Controller.php, Models/User.php, Providers/AppServiceProvider.php
@@ -132,15 +132,17 @@ Sumber: output terminal pengguna (`git status`, `ls -la`, `cat compose.yaml`, `g
 
 **Ada di disk tapi tidak ter-track (di-ignore):** `.env`, `vendor/`, `node_modules/`.
 
-**`compose.yaml` (dev, root):** `app` (`localhost/laravel-php83:latest`, `php artisan serve` port `8083:8000`, bind mount `.:/var/www/html:z`), `vite` (`node:22-alpine`, `5173`), `db` (`mariadb:11`, root/root, port `3308:3306`, volume `db_data`).
+**`compose.yaml` (dev, root):** `app` (`localhost/laravel-php83:latest`, `php artisan serve` port `8083:8000`, bind mount `.:/var/www/html:z`), `vite` (`node:22-alpine`, `5173`), `db` (`mariadb:10.11`, root/root, port `3308:3306`, volume `db_data`).
 
 **`AGENTS.md` / `CLAUDE.md`:** identik (1.446 byte), berisi panduan setup Laravel Boost. Belum ada keputusan memasang Boost; belum terverifikasi apakah `laravel/boost` ada di `composer.json`.
 
 **Belum ada:** model/migrasi domain (`plans`, `subscriptions`, `projects`, dst.), auth UI & role, `app/Services/*`, `infra/`, `images/tenant/`, `docs/`, CI.
 
-**Belum terverifikasi:** isi `package.json` (Tailwind/DaisyUI/Alpine belum tentu terpasang), isi `.env`, keberadaan image lokal `localhost/laravel-php83:latest`, hasil `php artisan test`.
+**Terverifikasi (2026-12-19):** image lokal `localhost/laravel-php83:latest` ada (PHP `8.3.38`); `composer check-platform-reqs` sukses semua; `composer validate` valid; `php artisan test` = 2 test lulus (`Tests\Unit\ExampleTest`, `Tests\Feature\ExampleTest`, keluaran bergaya Pest). Diff `composer.lock` di `eb89109` hanya `content-hash` dan `platform-overrides` (tidak ada paket berubah versi).
 
-**Lingkungan lokal:** PHP CLI host `8.5.13`; `composer.lock` kemungkinan di-resolve di PHP 8.5 (lihat gotcha Bagian 7).
+**Belum terverifikasi:** isi `package.json` (Tailwind/DaisyUI/Alpine belum tentu terpasang), isi `.env`, apakah Pint terpasang, apakah stack dev `podman-compose up` (termasuk `mariadb:10.11` pada volume `db_data` lama) berjalan normal.
+
+**Lingkungan lokal:** PHP CLI host `8.5.13` (hanya untuk tooling); validasi dan test dijalankan di container PHP 8.3 sesuai target. Platform Composer dikunci ke `8.3.0`.
 
 **Struktur target (rencana, belum ada):**
 
@@ -193,29 +195,27 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ## 6. Daftar Tugas Berikutnya (Exact Next Actions)
 
-*(Aksi #1 versi sebelumnya, inisialisasi repo, sudah selesai: commit `7839c1b`.)*
+*(Selesai: inisialisasi repo `7839c1b`; validasi skeleton PHP 8.3 + selaraskan MariaDB dev `eb89109`.)*
 
-1. **Sinkronkan `HANDOFF.md` + validasi skeleton di PHP 8.3 + selaraskan DB dev.**
-   Lokasi: root repo. Commit `HANDOFF.md` ini (`git commit -am "docs: sync HANDOFF.md"`). Di dalam container PHP 8.3 (`localhost/laravel-php83`): `composer check-platform-reqs` dan `php artisan test`. Pertimbangkan `composer config platform.php 8.3.0` lalu `composer update --lock` agar lockfile tidak mensyaratkan PHP > 8.3. Ubah `db.image` di `compose.yaml` dari `mariadb:11` ke `mariadb:10.11` (paritas dengan produksi).
-   **Selesai bila:** kedua perintah lulus di PHP 8.3, `compose.yaml` memakai `mariadb:10.11`, `git status` bersih.
-
-2. **Audit baseline VivoBook (read-only, tanpa mengubah apa pun).**
+1. **Audit baseline VivoBook (read-only, tanpa mengubah apa pun).**
    Jalankan perintah server di Bagian 8 via SSH/Tailscale, ringkas hasilnya ke Session Log.
    **Selesai bila:** kondisi nyata `open-webui`, swap/zram, binding port, limit memori, dan `/etc/cloudflared/config.yml` tercatat; setiap checkbox Fase 0 diberi status berdasarkan bukti.
 
-3. **Fase 0a: zram + hardening container eksisting.**
+2. **Fase 0a: zram + hardening container eksisting.**
    Lokasi: VivoBook (`/etc/systemd/zram-generator.conf` atau setara; compose `katiber`/`portainer`). Simpan salinan config yang diubah ke `infra/server-notes/`.
    **Selesai bila:** `swapon --show` menampilkan zram prio `100` di atas `/swapfile`; `docker ps` menunjukkan `127.0.0.1:8081` dan `127.0.0.1:9000`; `docker stats` menunjukkan limit `384m`/`256m`; `katiberlsmacut.my.id` tetap 200.
 
-4. **Fase 0b: `infra/compose.yaml` + rule `DOCKER-USER`.**
+3. **Fase 0b: `infra/compose.yaml` + rule `DOCKER-USER`.**
    Lokasi: `infra/compose.yaml` (deploy ke `/srv/paas/infra/`), `infra/firewall/docker-user.sh` (persisten via systemd unit). Isi: `paas_caddy` (`:8088`, `auto_https off`), `docker_socket_proxy` (hanya `CONTAINERS`, `IMAGES`, `NETWORKS`, `VOLUMES`, `POST`, `INFO`), `paas_shared_db` (`mariadb:10.11`, `buffer_pool=64M`, `256m`); network `paas_ctrl`, `paas_docker_net`, `paas_db_net` (`internal: true`). Selesaikan dulu ambiguitas `ICC=false` (Bagian 7). Harus jalan di Podman lokal (ADR-09).
    **Selesai bila:** `compose up` sukses di LOQ (Podman) dan VivoBook (Docker); container dummy di subnet tenant gagal curl ke `192.168.1.25:9090` dan `127.0.0.1:3306`.
 
-5. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
+4. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
    Lokasi: `images/tenant/Dockerfile` (+ `php-fpm.conf`, `php.ini`). Basis `katiber-app:custom`; user `www-data` uid 1000; `pm = ondemand`, `pm.process_idle_timeout = 10s`, `opcache.enable=1`, `memory_limit=128M`; ekstensi `pdo_mysql mbstring xml curl zip gd intl bcmath exif`; listen `:8080`.
    **Selesai bila:** kedua tag ter-build dan `docker run --memory=256m --memory-swap=256m …` menyajikan halaman Laravel dummy di `:8080` sebagai non-root.
 
-*Catatan urutan:* pekerjaan Fase 1 di LOQ (auth, migrasi domain, seeder `plans`) tidak bergantung pada server dan boleh dikerjakan paralel dengan #2–#5, selama DoD Fase 0 tetap tercapai sebelum deploy pertama.
+5. **Fase 1a (paralel, di LOQ): fondasi domain portal.**
+   Lokasi: `database/migrations/`, `database/seeders/`, `app/Models/`. Tambah kolom `role`/`status` pada `users`, migrasi `plans`, `subscriptions`, `projects`, `project_domains`, `deployments`, `backups`, `audit_logs` sesuai PRD bag. 7, plus `PlanSeeder` (`Starter`, `Standard`, `Pro`). Tulis feature test untuk seeder dan constraint unik (`slug`, `domain`, `container_name`).
+   **Selesai bila:** `php artisan migrate:fresh --seed` sukses di DB `mariadb:10.11` dev, `php artisan test` hijau di container PHP 8.3, dan skema cocok dengan PRD bag. 7.
 
 ---
 
@@ -242,8 +242,8 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ### Gotchas dari kondisi repo aktual (2026-12-19)
 
-- **Selisih versi PHP:** PHP CLI host `8.5.13`, sedangkan `composer.json` mensyaratkan `^8.3` dan stack dev/prod memakai 8.3/8.4. `composer.lock` yang di-resolve di 8.5 bisa menarik paket yang tidak jalan di 8.3. Validasi lewat Exact Next Action #1.
-- **Selisih versi MariaDB:** `compose.yaml` dev memakai `mariadb:11`, PRD mengunci `10.11`. Samakan ke `10.11`.
+- **PHP host vs target (teratasi sebagian):** PHP CLI host `8.5.13`, target 8.3/8.4. Platform Composer sudah dikunci `8.3.0` dan skeleton lulus di PHP 8.3.38. Tetap jalankan `composer`/`artisan` di container 8.3, bukan host, agar lockfile tidak bergeser.
+- **MariaDB dev (teratasi):** `compose.yaml` kini `mariadb:10.11`. Bila volume `db_data` pernah diinisialisasi `mariadb:11`, data tidak bisa dibuka 10.11; reset dengan `podman-compose down -v` (menghapus data dev).
 - **Dua file compose berbeda tujuan:** `compose.yaml` (root, dev portal, `artisan serve`) vs `infra/compose.yaml` (produksi, belum ada). Jangan menyalin `artisan serve`, bind mount `.:/var/www/html`, atau password `root` ke produksi.
 - **Port dev:** `8083` (app), `5173` (vite), `3308` (db) terbuka ke semua interface secara default di compose dev; aman hanya di laptop dev.
 - **`.env` lokal** sudah ter-ignore dan tidak masuk commit; pertahankan. Hanya `.env.example` yang boleh ter-track.
@@ -302,3 +302,4 @@ Di **akhir setiap sesi coding**, sebelum selesai:
 |---|---|---|---|---|
 | 2026-12-19 | #0 | Inisialisasi `HANDOFF.md` dari `PRD.md`. Inspeksi repo: hanya `prd.md` (24.594 byte), bukan git repo, tanpa kode/config. Progres dicatat **0%**. Tidak ada kode aplikasi yang ditulis. | `HANDOFF.md` (baru) | `prd.md` bernama huruf kecil, perlu rename ke `PRD.md`. Status server tidak bisa diverifikasi dari sesi ini. 3 catatan ambiguitas PRD dicatat di Bagian 7. |
 | 2026-12-19 | #1 | Repo di-`git init -b main`, `prd.md` → `PRD.md`, commit awal `7839c1b` (63 file: skeleton Laravel 13 + `PRD.md` + `HANDOFF.md`). `HANDOFF.md` disinkronkan: inventaris repo, ADR-10 (portal di root), progres Fase 1 (skeleton `[x]`), Exact Next Actions, gotchas baru. Belum ada perubahan di server produksi. | `HANDOFF.md` (update) | Selisih PHP host 8.5.13 vs target 8.3/8.4; dev `mariadb:11` vs prod `10.11`; Laravel Boost (`AGENTS.md`/`CLAUDE.md`) belum diputuskan. Isi `package.json` & hasil `php artisan test` belum diverifikasi. |
+| 2026-12-19 | #2 | Validasi skeleton di container PHP 8.3.38: `composer check-platform-reqs` sukses, `composer validate` valid, `php artisan test` 2 lulus. Commit `eb89109`: `mariadb:11` → `10.11` di `compose.yaml`, `config.platform.php = 8.3.0` (lock hanya berubah `content-hash` + `platform-overrides`). Exact Next Actions digeser: audit VivoBook jadi #1, ditambah Fase 1a. | `HANDOFF.md` (update) | Pager `less` Git sempat menahan output; `core.pager=cat` sudah diset global di LOQ. Belum diverifikasi: `package.json`, Pint, `podman-compose up`. |
