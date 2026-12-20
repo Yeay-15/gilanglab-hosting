@@ -6,7 +6,7 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-19 (sesi #8) |
+| **Tanggal update terakhir** | 2026-12-19 (sesi #11) |
 | **Fase aktif** | Fase 0 — audit baseline VivoBook selesai (read-only); **belum ada perubahan di server**. Di sisi dev: skeleton Laravel 13 sudah ter-commit (awal Fase 1). |
 | **Status keseluruhan** | **~0% fitur.** Repo git sudah ada (`main`, 3 commit, terakhir `eb89109`) berisi skeleton Laravel bawaan + `PRD.md` + `HANDOFF.md`. Skeleton sudah divalidasi di PHP 8.3.38 (2 test lulus). Audit baseline VivoBook selesai 2026-12-19 (utama 18:37 WIB + lanjutan, read-only). Belum ada kode domain, infra, maupun perubahan di server produksi. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
@@ -107,6 +107,19 @@ Sumber: output terminal pengguna di `hadikosyah-VivoBook-14-ASUS-Laptop-X441MAR-
 - **2026-12-19, zram:** `systemd-zram-generator 1.1.2-3` terpasang; `/dev/zram0` `1024M` `zstd` prio `100`.
 - **2026-12-19, `katiber_app`:** compose di `/home/hadikosyah/docker/katiber/sistem-administrasi-organisasi/docker-compose.yaml` diubah: `mem_limit: 384m` dan `ports: "127.0.0.1:8081:8080"`. Hasil `diff` terhadap backup hanya dua perubahan itu ditambah newline di akhir file. LAN langsung `192.168.1.25:8081` tidak lagi menjawab; jalur Cloudflare Tunnel tetap 200.
 
+### Detail container (hasil `docker inspect` penuh, 2026-12-19)
+
+- **`katiber_app`:** image `katiber-app:custom` berbasis `serversideup/php` varian `fpm-nginx` (label `v5.2.4`, PHP `8.3.37`), proses `s6` (`/init`), user `www-data`, nginx di `:8080` dengan webroot `/var/www/html/public`, healthcheck `/healthcheck` tiap 10 detik. Default env image: `PHP_FPM_PM_CONTROL=ondemand`, `PHP_FPM_PM_MAX_CHILDREN=20`, `PHP_MEMORY_LIMIT=256M`, `PHP_OPCACHE_MEMORY_CONSUMPTION=256`, `PHP_OPCACHE_VALIDATE_TIMESTAMPS=0`, `TRUSTED_PROXY=cloudflare`. `HostConfig`: `Memory=402653184`, `MemorySwap=805306368` (2× memori, jadi swap diizinkan), `Privileged=false`. IP `172.20.0.3` (`katiber-web_default`) dan `172.19.0.2` (`sistem-administrasi-organisasi_default`).
+- **`katiber_db`:** stack Portainer project `katiber-web`, service `db`, `mariadb:10.11` (`10.11.19`), bind `/home/hadikosyah/docker/katiber/mariadb_data:/var/lib/mysql`, `127.0.0.1:3306`, `restart=unless-stopped`, `Memory=0`, IP `172.20.0.2`. Env: `MYSQL_DATABASE=katiber_db` dan `MYSQL_ROOT_PASSWORD` (**nilai tidak dicatat di sini**; terlihat lemah/placeholder, lihat Bagian 7). File stack di host: `/var/lib/docker/volumes/portainer_data/_data/compose/1/docker-compose.yml` (path `/data/compose/1/...` hanya ada di dalam container Portainer).
+- **`Dockerfile` `katiber-app:custom` (11 baris):** `FROM serversideup/php:8.3-fpm-nginx`; `install-php-extensions gd exif`; `apt-get install` `mariadb-client libreoffice-writer libreoffice-calc libreoffice-impress poppler-utils tesseract-ocr tesseract-ocr-ind tesseract-ocr-eng fonts-liberation` (layer `~600 MB`); `USER www-data`. **Tidak ada `COPY` kode aplikasi** (kode masuk lewat bind mount). Ekstensi bawaan base: `mbstring opcache pcntl pdo_mysql pdo_pgsql redis zip`; `intl` dan `bcmath` tidak terdaftar di build (belum diverifikasi dengan `php -m`).
+- **`portainer`:** `portainer/portainer-ce:latest` (dibuat 2026-09-18), `Cmd=null`, tanpa env tambahan, bind `docker.sock` + volume `portainer_data`, `restart=always`, IP `172.17.0.2` (`bridge`/`docker0`). Parameter ini cocok dengan perintah recreate di Next Action #1c.
+- **Subnet terpakai (diketahui):** `172.17.0.0/16` (`docker0`), `172.19.0.0/16`, `172.20.0.0/16`. Subnet network bekas (`npm_default`, `source_default`, `traffic-controller_default`) belum dicek.
+
+- **2026-12-19, `katiber_db`:** `docker update --memory 256m --memory-swap 512m katiber_db` (runtime, tanpa restart). Terverifikasi: `mem=268435456 swap=536870912`, `innodb_buffer_pool_size` = `128` MiB, pemakaian `54,94 MiB / 256 MiB`, `katiberlsmacut.my.id` 200. Dijadikan permanen di definisi stack Portainer (lihat butir berikutnya).
+
+- **2026-12-19, `katiber_db` (permanen):** stack `katiber-web` di-update lewat Portainer; container di-recreate (ID `036fd25a6164` → `bb8b231a2565`) dan limit tetap `mem=268435456 swap=536870912`, `status=running`, `katiberlsmacut.my.id` 200.
+- **2026-12-19, `portainer`:** di-recreate dengan `-p 127.0.0.1:9000:9000 --restart=no`, mount `docker.sock` + volume `portainer_data` (ID baru `99fc7c292619`). Terverifikasi: `ss` hanya `127.0.0.1:9000`, `restart=no`, `katiberlsmacut.my.id` 200. Akses lewat SSH tunnel.
+
 ### Anggaran RAM (total `~3,735 MiB`)
 
 | Lapisan | Estimasi | Limit |
@@ -198,12 +211,13 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 - [x] `open-webui` `restart=no` dan mati *(terverifikasi 2026-12-19: `restart=no`, `Exited (137)`)*
 - [x] zram aktif (1–2 GiB, `zstd`, prio `100` > `/swapfile` `-1`) *(terverifikasi 2026-12-19: `/dev/zram0` `1024M`, `zstd`, prio `100`, swap total `5,0Gi`; persistensi setelah reboot belum diuji, lihat Next Action #2)*
 - [x] `katiber_app` → `127.0.0.1:8081:8080` + limit `384m` *(terverifikasi 2026-12-19: `docker ps` menampilkan `127.0.0.1:8081->8080/tcp`, `Memory` = `402653184`, status `healthy`, `http://127.0.0.1:8081` dan `https://katiberlsmacut.my.id` = 200)*
-- [ ] `katiber_db` limit `256m` *(lewat stack Portainer; belum)*
-- [ ] `portainer` → `127.0.0.1:9000:9000`, `restart=no` *(belum)*
+- [x] `katiber_db` limit `256m` aktif di runtime *(terverifikasi 2026-12-19 lewat `docker update`: `mem=268435456 swap=536870912`)*
+- [x] `katiber_db` limit `256m` permanen di definisi stack Portainer *(terverifikasi 2026-12-19: container di-recreate, limit `268435456`/`536870912` tetap)*
+- [x] `portainer` → `127.0.0.1:9000:9000`, `restart=no` *(terverifikasi 2026-12-19: `ss` hanya `127.0.0.1:9000`, `restart=no`)*
 - [ ] Rule `DOCKER-USER` pemblokir tenant → LAN/Tailscale/port sensitif *(audit: chain kosong dan `INPUT` policy `ACCEPT`; lihat Bagian 7)*
 - [ ] `/srv/paas/infra/compose.yaml` (`caddy`, `docker_socket_proxy`, `paas_shared_db`) + image `gilanglab/laravel-tenant:8.3` & `8.4` *(audit: `/srv/paas` belum ada)*
 - **DoD:** `free -h` available `~3,1 GiB`; `katiberlsmacut.my.id` 200 OK; container dummy gagal ping/curl ke `192.168.1.25:9090` & `127.0.0.1:3306`.
-- **Ukur saat ini (setelah zram aktif):** available `2,8 GiB` (belum memenuhi `~3,1`; zram tidak menambah RAM available, ia mengurangi tekanan swap ke HDD), `katiberlsmacut.my.id` 200 OK (memenuhi), uji isolasi belum dilakukan. Target RAM `~3,1 GiB` perlu dikonfirmasi ulang pemilik setelah portainer dimatikan dan limit container dipasang (Bagian 7).
+- **Ukur saat ini (setelah hardening, 2026-12-19, belum steady state):** `free -h` used `894Mi`, available `2,8Gi`, swap used `69Mi`; `docker stats`: `katiber_app` `55,25 MiB`/`384`, `katiber_db` `99,01 MiB`/`256`, `portainer` `24,31 MiB` (baru dinyalakan). `katiberlsmacut.my.id` 200. Target available `~3,1 GiB` **belum tercapai**; ukur ulang setelah Portainer dimatikan dan sistem stabil beberapa jam. Uji isolasi belum dilakukan (butuh Fase 0b).
 
 ### Fase 1 — MVP Portal & Deploy Manual (Dev LOQ → Deploy VivoBook)
 - [x] Skeleton Laravel 13 ter-commit di root repo (ADR-10)
@@ -233,30 +247,27 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ## 6. Daftar Tugas Berikutnya (Exact Next Actions)
 
-*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook; zram aktif 2026-12-19.)*
+*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook; zram aktif; hardening container eksisting (`katiber_app`, `katiber_db`, `portainer`) 2026-12-19.)*
 
-1. **Fase 0a-2: hardening container eksisting (urutan penting, satu container per langkah).**
-   Data terkumpul: parameter `docker run` `portainer` dan compose `katiber_app`. **Masih kurang:** isi stack `katiber_db` dari UI Portainer (Stacks → editor; samarkan password). Cek `katiberlsmacut.my.id` = 200 setelah tiap langkah. Simpan cadangan **di luar** folder proyek (folder itu di-bind mount ke container).
-   - **a. `katiber_app`: SELESAI 2026-12-19.** Compose diubah (`mem_limit: 384m`, `ports: "127.0.0.1:8081:8080"`, plus newline akhir file) dan `docker compose up -d` tanpa `--build`. Cadangan file asli ada di VivoBook: `~/katiber-app.compose.bak-20261219` (belum disalin ke `infra/server-notes/`). Rollback: kembalikan file backup lalu `docker compose up -d`.
-   - **b. `katiber_db`**: tambah `mem_limit: 256m` lewat editor stack Portainer (selagi Portainer masih terjangkau di `:9000`). Cek `innodb_buffer_pool_size` wajar sebelum membatasi. `docker update --memory` hanya sementara sampai stack di-redeploy.
-   - **c. `portainer`** (terakhir): `docker stop portainer && docker rm portainer && docker run -d --name portainer --restart=no -p 127.0.0.1:9000:9000 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest`. Data aman di volume `portainer_data` (jangan `docker volume rm`). Rollback: perintah sama dengan `--restart=always -p 9000:9000`. Akses selanjutnya lewat SSH tunnel; nyalakan hanya saat perlu.
-   **Selesai bila:** `ss -tlnp` menunjukkan `127.0.0.1:8081` dan `127.0.0.1:9000`; `docker inspect -f '{{.HostConfig.Memory}}'` = `402653184` (`katiber_app`) dan `268435456` (`katiber_db`); `portainer` ber-`restart=no`; `katiberlsmacut.my.id` tetap 200; `free -h` available dicatat ulang.
-
-2. **Uji reboot terjadwal (jendela perawatan yang dipilih pemilik).**
+1. **Uji reboot terjadwal (jendela perawatan yang dipilih pemilik).**
    Setelah #1: reboot VivoBook, lalu `swapon --show`, `docker ps`, `ss -tlnp`, `curl -sI https://katiberlsmacut.my.id | head -1`.
-   **Selesai bila:** zram aktif lagi dengan prio `100`, `katiber_app`/`katiber_db` naik sendiri dengan limit dan binding baru, `portainer` tetap mati, dan `katiberlsmacut.my.id` 200.
+   **Selesai bila:** zram aktif lagi dengan prio `100`, `katiber_app`/`katiber_db` naik sendiri dengan limit dan binding baru, `portainer` tidak naik otomatis (`restart=no`), `cloudflared`/`tailscaled`/`docker` `active`, dan `katiberlsmacut.my.id` 200.
 
-3. **Fase 0b: `infra/compose.yaml` + firewall isolasi tenant.**
+2. **Fase 0b: `infra/compose.yaml` + firewall isolasi tenant.**
    Lokasi: `infra/compose.yaml` (deploy ke `/srv/paas/infra/`, buat `/srv/paas` dengan `sudo`), `infra/firewall/` (persisten via systemd unit). Isi: `paas_caddy` (`:8088`, `auto_https off`), `docker_socket_proxy` (hanya `CONTAINERS`, `IMAGES`, `NETWORKS`, `VOLUMES`, `POST`, `INFO`), `paas_shared_db` (`mariadb:10.11`, `buffer_pool=64M`, `256m`); network `paas_ctrl`, `paas_docker_net`, `paas_db_net` (`internal: true`). Network tenant dialokasikan dari **pool subnet khusus** agar rule firewall hanya mengenai tenant, bukan `katiber_*`/`portainer`. Firewall: `DOCKER-USER` (forward ke LAN/Tailscale) **dan** `INPUT` (sumber = pool tenant, tujuan port host `22`, `9090`, dst.), disusun agar tidak mengganggu `ts-input` Tailscale (ufw inactive, tidak dipakai). Selesaikan dulu ambiguitas `ICC=false`. Harus jalan di Podman lokal (ADR-09).
    **Selesai bila:** `compose up` sukses di LOQ (Podman) dan VivoBook (Docker); container dummy di subnet tenant gagal curl ke `192.168.1.25:9090`, ke gateway bridge `:22`/`:9090`, dan `127.0.0.1:3306`; `katiber_*`, `portainer`, dan Tailscale tidak terpengaruh.
 
-4. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
-   Lokasi: `images/tenant/Dockerfile` (+ `php-fpm.conf`, `php.ini`). Basis `katiber-app:custom`; user `www-data` uid 1000; `pm = ondemand`, `pm.process_idle_timeout = 10s`, `opcache.enable=1`, `memory_limit=128M`; ekstensi `pdo_mysql mbstring xml curl zip gd intl bcmath exif`; listen `:8080`.
-   **Selesai bila:** kedua tag ter-build dan `docker run --memory=256m --memory-swap=256m …` menyajikan halaman Laravel dummy di `:8080` sebagai non-root.
+3. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
+   Lokasi: `images/tenant/Dockerfile`. Temuan: `katiber-app:custom` dibangun dari `FROM serversideup/php:8.3-fpm-nginx` + `gd exif` + paket apt berat (LibreOffice, tesseract, poppler, `mariadb-client`), tanpa `COPY` kode. Karena image itu PHP 8.3, tag `:8.4` **tidak bisa diturunkan darinya**. **Usulan (konfirmasi pemilik, lihat Bagian 7):** satu Dockerfile dengan `ARG PHP_VERSION` dan `FROM serversideup/php:${PHP_VERSION}-fpm-nginx`, `install-php-extensions gd exif intl bcmath` (PRD meminta `intl`/`bcmath`; verifikasi `docker exec katiber_app php -m`), paket berat hanya bila diperlukan. Konfigurasi paket lewat env (`PHP_FPM_PM_CONTROL=ondemand`, `PHP_FPM_PM_MAX_CHILDREN`, `PHP_MEMORY_LIMIT=128M`, `PHP_OPCACHE_*`); jalan sebagai `www-data` di `:8080`.
+   **Selesai bila:** kedua tag ter-build dan `docker run --memory=256m --memory-swap=256m …` menyajikan halaman Laravel dummy di `:8080` sebagai non-root, dengan `php -v` sesuai tag dan `php -m` memuat `pdo_mysql mbstring xml curl zip gd intl bcmath exif`.
 
-5. **Fase 1a (paralel, di LOQ): fondasi domain portal.**
+4. **Fase 1a (paralel, di LOQ): fondasi domain portal.**
    Lokasi: `database/migrations/`, `database/seeders/`, `app/Models/`. Tambah kolom `role`/`status` pada `users`, migrasi `plans`, `subscriptions`, `projects`, `project_domains`, `deployments`, `backups`, `audit_logs` sesuai PRD bag. 7, plus `PlanSeeder` (`Starter`, `Standard`, `Pro`). Tulis feature test untuk seeder dan constraint unik (`slug`, `domain`, `container_name`).
    **Selesai bila:** `php artisan migrate:fresh --seed` sukses di DB `mariadb:10.11` dev, `php artisan test` hijau di container PHP 8.3, skema cocok dengan PRD bag. 7.
+
+5. **Dokumentasikan konfigurasi server ke repo.**
+   Lokasi: `infra/server-notes/`. Isi: compose final `katiber_app`, definisi stack `katiber-web` (password disamarkan), perintah `docker run` `portainer`, `/etc/systemd/zram-generator.conf`, `/etc/cloudflared/config.yml` (tanpa kredensial).
+   **Selesai bila:** file ter-commit dan `grep -rniE 'password|secret|token' infra/server-notes` hanya menemukan placeholder.
 
 ---
 
@@ -280,6 +291,7 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 - **Izin Docker Socket Proxy:** `POST=1` + `CONTAINERS=1` memungkinkan pembuatan container dengan bind mount/`Privileged` karena proxy tidak memfilter isi body. Mitigasi harus ada di `DockerProxyClient` (hanya membuat container dari template yang divalidasi: tanpa `Privileged`, `HostConfig.Binds` allowlist `/srv/paas/tenants/{id}/…`, `no-new-privileges`). Konfirmasi ke pemilik saat Fase 1.
 - **`paas_db_net` "ICC=false":** PRD menyebut `internal: true`, `ICC=false`, sekaligus tenant harus bisa menjangkau DB-nya. `ICC=false` pada bridge yang sama memblokir tenant → `paas_shared_db`. Putuskan di Fase 0b (kemungkinan: `internal: true` saja, isolasi lewat grant per-user DB). Catat keputusan sebagai ADR-10 bila disepakati.
 - **Penamaan:** `paas_worker` dan `paas_portal` disebut sebagai container terpisah di topologi; konfirmasi apakah satu image dengan dua command.
+- **Basis image tenant:** PRD menyebut `gilanglab/laravel-tenant:8.3` **dan** `:8.4` berbasis `katiber-app:custom`, tetapi image itu hanya PHP 8.3. Usulan: pakai resep Dockerfile yang sama dengan `FROM serversideup/php:${PHP_VERSION}-fpm-nginx` untuk kedua tag. Menunggu persetujuan pemilik; jika disetujui, catat sebagai ADR-11.
 
 ### Gotchas dari audit server (2026-12-19)
 
@@ -295,6 +307,12 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 - **zram (terpasang):** `systemd-zram-generator`, config di `/etc/systemd/zram-generator.conf`. Mengukur `swapon`/`free` tepat setelah `systemctl start systemd-zram-setup@zram0.service` bisa mendahului aktivasi swap (unit `dev-zram0.swap`): tunggu beberapa detik atau cek `systemctl is-active dev-zram0.swap`. Rollback: `sudo systemctl stop systemd-zram-setup@zram0.service; sudo swapoff /dev/zram0; sudo rm /etc/systemd/zram-generator.conf; sudo apt remove systemd-zram-generator`.
 - **Portainer memegang raw `docker.sock`** (setara akses root ke host) dan memakai tag `latest` yang tidak dipin. ADR-04 mengatur portal, bukan Portainer eksisting, tetapi inilah alasan Portainer di-bind ke `127.0.0.1` dan dimatikan saat idle.
 - **`katiber_app` memakai bind mount `.:/var/www/html`** (seluruh folder proyek, termasuk compose dan kemungkinan `.env`). Jangan menaruh file cadangan di folder itu. Recreate container menyebabkan downtime singkat; jangan pakai `--build` agar image `katiber-app:custom` tidak dibangun ulang. Setelah rebind ke `127.0.0.1`, akses LAN langsung `192.168.1.25:8081` berhenti; Cloudflare Tunnel (`localhost:8081`) tetap jalan.
+- **Password root `katiber_db` lemah/placeholder dan terbukti aktif.** Login `mariadb -uroot` memakai nilai `MYSQL_ROOT_PASSWORD` dari env berhasil (2026-12-19), jadi nilai itu memang password root yang berlaku. Nilainya pernah tertempel di percakapan pengembangan; anggap bocor bila itu password sungguhan. Rotasi harus terencana: `ALTER USER` di MariaDB, perbarui kredensial di `.env` `katiber_app`, dan sesuaikan env stack. Akses saat ini terbatas ke `127.0.0.1:3306` dan network `katiber-web_default`. Hindari `docker inspect` tanpa filter (`-f`) untuk container yang membawa secret.
+- **Image dasar `katiber-app:custom` = `serversideup/php:fpm-nginx`.** Konfigurasi PHP-FPM/OPcache diatur lewat variabel lingkungan (`PHP_FPM_PM_CONTROL`, `PHP_FPM_PM_MAX_CHILDREN`, `PHP_MEMORY_LIMIT`, dst.), jadi image tenant bisa memakai env per paket (mis. `PHP_FPM_PM_MAX_CHILDREN=3`, `PHP_MEMORY_LIMIT=128M` untuk Starter) tanpa menulis `php-fpm.conf`. Default `max_children=20` dan `memory_limit=256M` jauh di atas batas paket; wajib di-override. Cek dokumentasi serversideup untuk `process_idle_timeout` sebelum mengandalkannya.
+- **`PHP_OPCACHE_VALIDATE_TIMESTAMPS=0`** di image dasar: perubahan kode baru terbaca setelah container restart. Cocok dengan alur deploy PRD (container di-restart/recreate tiap deploy); jangan diubah tanpa alasan.
+- **`Dockerfile` `katiber-app:custom` sudah ditinjau (2026-12-19):** tidak ada `COPY` kode atau secret aplikasi; aman diwarisi dari sisi kebocoran kode. Catatan: layer apt `~600 MB` (LibreOffice, tesseract) membuat image berat dan menambah permukaan serangan bila dipakai untuk semua tenant.
+- **`katiber_app` mengizinkan swap 2× memori** (`MemorySwap=805306368`). Untuk container eksisting ini bisa diterima (zram prioritas pertama), tetapi ADR-08 (`--memory-swap` = `--memory`) berlaku untuk tenant.
+- **`docker update` bukan perubahan permanen pada definisi stack/compose.** Ia bertahan melewati restart tetapi hilang saat container di-recreate (mis. redeploy stack Portainer).
 - **File kredensial tunnel** ada di `~/.cloudflared/<tunnel-id>.json`. Jangan pernah masuk repo; selalu `.gitignore`.
 - **`/srv/paas` belum ada** dan `/srv` milik `root`: pembuatan butuh `sudo` dan keputusan kepemilikan/permission (uid 1000 untuk tenant, uid portal) sebelum bind mount.
 
@@ -368,3 +386,6 @@ Di **akhir setiap sesi coding**, sebelum selesai:
 | 2026-12-19 | #6 | zram dipasang di VivoBook: `systemd-zram-generator 1.1.2-3`, `/dev/zram0` `1024M` `zstd` prio `100`, swap total `5,0Gi`, unit `dev-zram0.swap` `active`; `katiberlsmacut.my.id` tetap 200. Pengukuran pertama (`swapon`/`free` sesaat setelah `start`) belum menampilkan zram; pengukuran ulang menampilkannya. Next Actions: hardening eksisting (urutan `katiber_db` → `katiber_app` → `portainer`), uji reboot, lalu Fase 0b/0c/1a. | `HANDOFF.md` (update) | Persistensi zram setelah reboot belum diuji. RAM available tetap `2,8 GiB` (zram tidak menambahnya). Config asli `katiber_app`, `katiber_db`, `portainer` belum dilihat. |
 | 2026-12-19 | #7 | Data hardening terkumpul: `portainer` dibuat via `docker run` (bind `docker.sock` + volume `portainer_data`, hanya `:9000` dipublish, `restart=always`); compose `katiber_app` 20 baris (bind mount `.:/var/www/html`, network `default` + eksternal `katiber-web_default`). Next Action #1 dirinci per langkah (a `katiber_app`, b `katiber_db`, c `portainer`) dengan rollback. | `HANDOFF.md` (update) | Isi stack `katiber_db` (Portainer) belum dilihat. Belum ada perubahan di server pada sesi ini. |
 | 2026-12-19 | #8 | Hardening langkah a: `katiber_app` di-recreate dengan `127.0.0.1:8081:8080` dan `mem_limit: 384m`. Terverifikasi: port `127.0.0.1:8081->8080/tcp`, `Memory=402653184`, `healthy`, `http://127.0.0.1:8081` 200, `https://katiberlsmacut.my.id` 200. Fase 0: item `katiber_app` dicentang; `katiber_db` dan `portainer` dipisah jadi item sendiri, belum. | `HANDOFF.md` (update) | Isi stack `katiber_db` belum dilihat (langkah b tertahan). RAM available setelah perubahan belum dicatat. Backup compose masih di `~` VivoBook. |
+| 2026-12-19 | #9 | `docker inspect` penuh `katiber_app`/`katiber_db`/`portainer` dicatat (Bagian 3). Temuan: `katiber_app` berbasis `serversideup/php:fpm-nginx` (konfigurasi via env, default `max_children=20`); `katiber_db` stack Portainer `katiber-web` dengan bind `mariadb_data` dan password root placeholder di env; file stack terbaca di host lewat volume Portainer; `katiber_app` kini `Memory=402653184`, `MemorySwap=805306368`. Langkah b diganti sementara via `docker update` karena Portainer tidak terjangkau. | `HANDOFF.md` (update) | Password root `katiber_db` lemah dan sempat tertempel di percakapan. `Dockerfile` `katiber-app:custom` belum ditinjau (risiko mewarisi kode katiber ke image tenant). Belum ada perubahan server pada sesi ini. |
+| 2026-12-19 | #10 | `katiber_db` dibatasi runtime lewat `docker update --memory 256m --memory-swap 512m` (terverifikasi `268435456`/`536870912`, `innodb_buffer_pool_size` 128 MiB, 54,94 MiB dipakai, `katiberlsmacut.my.id` 200). `Dockerfile` `katiber-app:custom` ditinjau: tanpa `COPY` kode, `FROM serversideup/php:8.3-fpm-nginx`, layer apt `~600 MB`. Login root DB dengan password dari env berhasil (password placeholder terbukti aktif). Fase 0 `katiber_db` dipecah: runtime `[x]`, permanen di stack `[ ]`. Basis image tenant `:8.4` ditandai ambigu. | `HANDOFF.md` (update) | Limit `katiber_db` belum permanen di stack Portainer; langkah c (`portainer`) belum dijalankan. Pemilik sedang di LAN, jadi stack bisa diedit sekarang. |
+| 2026-12-19 | #11 | Hardening eksisting selesai. `katiber_db`: limit permanen di stack (container di-recreate, `268435456`/`536870912` tetap). `portainer`: di-recreate di `127.0.0.1:9000`, `restart=no`. `katiberlsmacut.my.id` 200 di tiap langkah. RAM: used `894Mi`, available `2,8Gi` (belum steady state). Next Actions digeser: uji reboot → Fase 0b → Fase 0c → Fase 1a → dokumentasi server ke repo. | `HANDOFF.md` (update) | Uji reboot belum dilakukan. Target available `~3,1 GiB` belum tercapai. Portainer masih menyala sampai dimatikan manual. |
