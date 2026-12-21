@@ -1,0 +1,8 @@
+[mariadbd]
+character-set-server = utf8mb4
+collation-server     = utf8mb4_unicode_ci
+innodb_buffer_pool_size = 64M
+max_connections      = 60
+skip-name-resolve
+performance_schema   = OFF
+local_infile         = 0

@@ -1,0 +1,14 @@
+[Unit]
+Description=GilangLab PaaS tenant firewall (DOCKER-USER + INPUT)
+After=docker.service network-online.target
+Wants=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/srv/paas/infra/firewall/paas-firewall.sh up
+ExecStop=/srv/paas/infra/firewall/paas-firewall.sh down
+
+[Install]
+WantedBy=multi-user.target

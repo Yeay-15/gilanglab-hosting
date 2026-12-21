@@ -1,0 +1,7 @@
+# Override khusus dev di Fedora + Podman (ADR-09). JANGAN dipakai di produksi.
+# Prasyarat: systemctl --user enable --now podman.socket
+#            DOCKER_SOCKET=/run/user/$(id -u)/podman/podman.sock  (di infra/.env)
+services:
+  docker_socket_proxy:
+    security_opt:
+      - label=disable     # SELinux: izinkan container membaca socket Podman

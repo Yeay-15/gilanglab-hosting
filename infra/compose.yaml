@@ -1,0 +1,122 @@
+# GilangLab Hosting - stack infra dasar (Fase 0b)
+# Produksi : /srv/paas/infra  ->  docker compose up -d
+# Dev (LOQ): podman-compose -f compose.yaml -f compose.dev.yaml up -d
+# Rencana alamat 10.77.0.0/16: lihat HANDOFF.md (Bagian 3).
+name: paas
+
+services:
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    container_name: paas_caddy
+    restart: unless-stopped
+    # --resume: route dinamis dari Admin API bertahan setelah restart/reboot.
+    # Mengubah Caddyfile dasar sesudahnya: hapus /config/caddy/autosave.json (volume caddy_config).
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile", "--resume"]
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      paas_ctrl:
+        ipv4_address: 10.77.0.2
+    mem_limit: 96m
+    memswap_limit: 96m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8088/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  docker_socket_proxy:
+    image: docker.io/tecnativa/docker-socket-proxy:latest   # pin ke versi/digest setelah lulus uji
+    container_name: paas_docker_proxy
+    restart: unless-stopped
+    environment:
+      # Diizinkan (ADR-04)
+      CONTAINERS: "1"
+      IMAGES: "1"
+      NETWORKS: "1"
+      VOLUMES: "1"
+      INFO: "1"
+      POST: "1"
+      DELETE: "1"
+      # Diblokir
+      EXEC: "0"
+      AUTH: "0"
+      SECRETS: "0"
+      SWARM: "0"
+      SERVICES: "0"
+      TASKS: "0"
+      NODES: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      CONFIGS: "0"
+      PLUGINS: "0"
+      SESSION: "0"
+      SYSTEM: "0"
+      DISTRIBUTION: "0"
+      LOG_LEVEL: warning
+    volumes:
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    networks:
+      - paas_docker_net
+    mem_limit: 64m
+    memswap_limit: 64m
+    security_opt:
+      - no-new-privileges:true
+
+  paas_shared_db:
+    image: docker.io/library/mariadb:10.11
+    container_name: paas_shared_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${PAAS_DB_ROOT_PASSWORD:?isi PAAS_DB_ROOT_PASSWORD di infra/.env}
+      MARIADB_ROOT_HOST: localhost          # root hanya via socket (docker exec), tidak dari jaringan
+      MARIADB_DATABASE: paas_system
+      MARIADB_USER: paas_portal
+      MARIADB_PASSWORD: ${PAAS_PORTAL_DB_PASSWORD:?isi PAAS_PORTAL_DB_PASSWORD di infra/.env}
+    volumes:
+      - ./mariadb/paas.cnf:/etc/mysql/conf.d/paas.cnf:ro,z
+      - ${PAAS_DB_DATA:-paas_db_data}:/var/lib/mysql   # produksi: /srv/paas/mariadb ; dev: volume bernama
+    networks:
+      paas_db_net:
+        ipv4_address: 10.77.2.2
+    mem_limit: 256m
+    memswap_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+networks:
+  paas_ctrl:            # Caddy <-> portal (Admin API :2019). Tidak internal: Caddy mempublikasikan :8088.
+    name: paas_ctrl
+    ipam:
+      config:
+        - subnet: 10.77.0.0/24
+  paas_docker_net:      # portal/worker <-> docker_socket_proxy:2375
+    name: paas_docker_net
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.77.1.0/24
+  paas_db_net:          # portal + tenant <-> paas_shared_db:3306. Isolasi antar-peserta lewat firewall.
+    name: paas_db_net
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.77.2.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:
+  paas_db_data:

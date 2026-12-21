@@ -1,0 +1,25 @@
+{
+	auto_https off
+
+	# Admin API hanya di IP paas_ctrl, BUKAN 0.0.0.0: Caddy juga terhubung ke network tenant,
+	# sehingga listener di semua interface akan terjangkau dari container tenant.
+	admin 10.77.0.2:2019 {
+		origins 10.77.0.2:2019 caddy:2019 paas_caddy:2019
+	}
+
+	servers {
+		# Di belakang cloudflared (lokal): jaga X-Forwarded-Proto dari Cloudflare.
+		trusted_proxies static private_ranges
+	}
+}
+
+:8088 {
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	# Route panel/tenant ditambahkan lewat Admin API oleh paas_portal (Fase 1).
+	handle {
+		respond "GilangLab Hosting: route belum dikonfigurasi" 404
+	}
+}
