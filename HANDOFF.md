@@ -6,8 +6,8 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-20 (sesi #17) |
-| **Fase aktif** | Fase 0 hampir selesai: hardening, zram, stack infra, dan firewall tenant terpasang dan teruji di VivoBook; tersisa uji reboot kedua, image tenant (0c), dan keputusan target RAM. Di sisi dev: skeleton Laravel 13 ter-commit (awal Fase 1). |
+| **Tanggal update terakhir** | 2026-12-20 (sesi #18) |
+| **Fase aktif** | Fase 0 hampir selesai: hardening, zram, stack infra, dan firewall tenant terpasang dan teruji (termasuk dua kali reboot) di VivoBook; tersisa image tenant (0c) dan keputusan target RAM. Di sisi dev: skeleton Laravel 13 ter-commit (awal Fase 1). |
 | **Status keseluruhan** | **~0% fitur.** Repo git sudah ada (`main`, 3 commit, terakhir `eb89109`) berisi skeleton Laravel bawaan + `PRD.md` + `HANDOFF.md`. Skeleton sudah divalidasi di PHP 8.3.38 (2 test lulus). Audit baseline VivoBook selesai 2026-12-19 (utama 18:37 WIB + lanjutan, read-only). Belum ada kode domain, infra, maupun perubahan di server produksi. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
 | **Pemilik produk** | Gilang Akbar Hadikosyah |
@@ -128,6 +128,8 @@ Sumber: output terminal pengguna di `hadikosyah-VivoBook-14-ASUS-Laptop-X441MAR-
 
 - **2026-12-20, `paas-firewall.service` dipasang di VivoBook:** `/etc/systemd/system/paas-firewall.service` (`enabled`, `active`); `sysctl net.bridge.bridge-nf-call-iptables = 1` dan `br_netfilter` di `/etc/modules-load.d/br_netfilter.conf`. `test-isolation.sh` setelah sysctl `1`: **13 lulus, 0 gagal**.
 
+- **2026-12-20, uji reboot kedua lulus (`uptime` 4 menit):** `paas-firewall`, `docker`, `cloudflared`, `tailscaled` `active`; `bridge-nf-call-iptables = 1` otomatis (via `modules-load.d`); `DOCKER-USER → PAAS-FWD` dan `INPUT → PAAS-IN` (sebelum `ts-input`) ada; `paas_caddy` (`healthy`), `paas_docker_proxy`, `paas_shared_db` (`healthy`), `katiber_db`, `katiber_app` (`healthy`) naik sendiri, `portainer` tidak naik; `/dev/zram0` prio `100`; `healthz` `ok`; `katiberlsmacut.my.id` 200; `test-isolation.sh` **13 lulus, 0 gagal**.
+
 ### Anggaran RAM (total `~3,735 MiB`)
 
 | Lapisan | Estimasi | Limit |
@@ -233,11 +235,11 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 - [x] `katiber_db` limit `256m` aktif di runtime *(terverifikasi 2026-12-19 lewat `docker update`: `mem=268435456 swap=536870912`)*
 - [x] `katiber_db` limit `256m` permanen di definisi stack Portainer *(terverifikasi 2026-12-19: container di-recreate, limit `268435456`/`536870912` tetap)*
 - [x] `portainer` → `127.0.0.1:9000:9000`, `restart=no` *(terverifikasi 2026-12-19: `ss` hanya `127.0.0.1:9000`, `restart=no`)*
-- [x] Rule `DOCKER-USER` + `INPUT` pemblokir tenant → LAN/Tailscale/port host *(terverifikasi 2026-12-20 di VivoBook: `paas-firewall.service` `enabled`/`active`; `PAAS-FWD`/`PAAS-IN` terpasang, `INPUT` memanggil `PAAS-IN` sebelum `ts-input`; `test-isolation.sh` 13 lulus/0 gagal; `katiberlsmacut.my.id` 200; persistensi setelah reboot belum diuji)*
+- [x] Rule `DOCKER-USER` + `INPUT` pemblokir tenant → LAN/Tailscale/port host *(terverifikasi 2026-12-20 di VivoBook: `paas-firewall.service` `enabled`/`active`; `PAAS-FWD`/`PAAS-IN` terpasang, `INPUT` memanggil `PAAS-IN` sebelum `ts-input`; `test-isolation.sh` 13 lulus/0 gagal; `katiberlsmacut.my.id` 200; persistensi setelah reboot terverifikasi 2026-12-20: rule, sysctl `1`, dan service bertahan)*
 - [x] `/srv/paas/infra/compose.yaml` (`caddy`, `docker_socket_proxy`, `paas_shared_db`) *(terverifikasi 2026-12-20: LOQ/Podman dan VivoBook/Docker; `paas_caddy`/`paas_shared_db` `healthy`, IP statis, proxy 403/200 sesuai, Admin API Caddy terjangkau, `paas_portal` bisa login, `root` jarak jauh ditolak)*
 - [ ] image `gilanglab/laravel-tenant:8.3` & `8.4` *(Fase 0c; lihat Next Actions)*
 - **DoD:** `free -h` available `~3,1 GiB`; `katiberlsmacut.my.id` 200 OK; container dummy gagal ping/curl ke `192.168.1.25:9090` & `127.0.0.1:3306`.
-- **Ukur saat ini:** (a) setelah hardening: used `894Mi`, available `2,8Gi`; (b) `~30 detik` setelah reboot (cache dingin): used `738Mi`, available `2,9Gi`, swap `0B`; (c) sesudah stack infra dinyalakan (2026-12-20): used `972Mi`, **available `2,7Gi`**. Target available `~3,1 GiB` **belum tercapai**; dengan `paas_caddy`, `paas_docker_proxy`, `paas_shared_db` menyala, kisaran realistis `2,7–2,9Gi`. Perlu keputusan pemilik tentang DoD (lihat "Keputusan yang menunggu pemilik") dan pengukuran ulang setelah beberapa jam.
+- **Ukur saat ini:** (a) setelah hardening: used `894Mi`, available `2,8Gi`; (b) `~30 detik` setelah reboot (cache dingin): used `738Mi`, available `2,9Gi`, swap `0B`; (c) sesudah stack infra dinyalakan (2026-12-20): used `972Mi`, **available `2,7Gi`**. Target available `~3,1 GiB` **belum tercapai**; dengan `paas_caddy`, `paas_docker_proxy`, `paas_shared_db` menyala, kisaran realistis `2,7–2,9Gi`. Perlu keputusan pemilik tentang DoD (lihat "Keputusan yang menunggu pemilik") dan pengukuran ulang setelah beberapa jam. (d) `4 menit` setelah reboot kedua dengan lima container menyala: used `907Mi`, **available `2,8Gi`**, swap `0B`.
 
 ### Fase 1 — MVP Portal & Deploy Manual (Dev LOQ → Deploy VivoBook)
 - [x] Skeleton Laravel 13 ter-commit di root repo (ADR-10)
@@ -267,27 +269,27 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ## 6. Daftar Tugas Berikutnya (Exact Next Actions)
 
-*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook; zram aktif; hardening container eksisting (`katiber_app`, `katiber_db`, `portainer`); uji reboot pertama lulus (2026-12-19); Fase 0b: stack infra + firewall tenant teruji di LOQ dan VivoBook (2026-12-20).)*
+*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook; zram aktif; hardening container eksisting (`katiber_app`, `katiber_db`, `portainer`); uji reboot pertama lulus (2026-12-19); Fase 0b: stack infra + firewall tenant teruji di LOQ dan VivoBook, uji reboot kedua lulus (2026-12-20).)*
 
-1. **Uji reboot kedua (menutup Fase 0b).**
-   Reboot terjadwal untuk memastikan `paas-firewall.service` aktif sebelum/bersamaan container tenant, `infra` naik sendiri, dan `katiber_*` tidak terpengaruh.
-   **Selesai bila:** `paas-firewall.service` `active`, `net.bridge.bridge-nf-call-iptables = 1`, `sudo iptables -S DOCKER-USER`/`-S INPUT` memuat jump ke `PAAS-FWD`/`PAAS-IN` setelah boot, `paas_caddy`/`paas_docker_proxy`/`paas_shared_db` naik sendiri dan `healthy`, `test-isolation.sh` tetap 0 gagal, zram aktif, `portainer` tidak naik, `katiberlsmacut.my.id` 200.
-
-2. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
+1. **Fase 0c: image tenant `gilanglab/laravel-tenant:8.3` & `:8.4`.**
    Lokasi: `images/tenant/Dockerfile`. Temuan: `katiber-app:custom` dibangun dari `FROM serversideup/php:8.3-fpm-nginx` + `gd exif` + paket apt berat (LibreOffice, tesseract, poppler, `mariadb-client`), tanpa `COPY` kode. Karena image itu PHP 8.3, tag `:8.4` **tidak bisa diturunkan darinya**. **Usulan (konfirmasi pemilik, lihat Bagian 7):** satu Dockerfile dengan `ARG PHP_VERSION` dan `FROM serversideup/php:${PHP_VERSION}-fpm-nginx`, `install-php-extensions gd exif intl bcmath` (PRD meminta `intl`/`bcmath`; verifikasi `docker exec katiber_app php -m`), paket berat hanya bila diperlukan. Konfigurasi paket lewat env (`PHP_FPM_PM_CONTROL=ondemand`, `PHP_FPM_PM_MAX_CHILDREN`, `PHP_MEMORY_LIMIT=128M`, `PHP_OPCACHE_*`); jalan sebagai `www-data` di `:8080`.
    **Selesai bila:** kedua tag ter-build dan `docker run --memory=256m --memory-swap=256m …` menyajikan halaman Laravel dummy di `:8080` sebagai non-root, dengan `php -v` sesuai tag dan `php -m` memuat `pdo_mysql mbstring xml curl zip gd intl bcmath exif`.
 
-3. **Fase 1a (paralel, di LOQ): fondasi domain portal.**
+2. **Fase 1a (paralel, di LOQ): fondasi domain portal.**
    Lokasi: `database/migrations/`, `database/seeders/`, `app/Models/`. Tambah kolom `role`/`status` pada `users`, migrasi `plans`, `subscriptions`, `projects`, `project_domains`, `deployments`, `backups`, `audit_logs` sesuai PRD bag. 7, plus `PlanSeeder` (`Starter`, `Standard`, `Pro`). Tulis feature test untuk seeder dan constraint unik (`slug`, `domain`, `container_name`).
    **Selesai bila:** `php artisan migrate:fresh --seed` sukses di DB `mariadb:10.11` dev, `php artisan test` hijau di container PHP 8.3, skema cocok dengan PRD bag. 7.
 
-4. **Dokumentasikan konfigurasi server ke repo.**
+3. **Dokumentasikan konfigurasi server ke repo.**
    Lokasi: `infra/server-notes/`. Isi: compose final `katiber_app`, definisi stack `katiber-web` (password disamarkan), perintah `docker run` `portainer`, `/etc/systemd/zram-generator.conf`, `/etc/cloudflared/config.yml` (tanpa kredensial).
    **Selesai bila:** file ter-commit dan `grep -rniE 'password|secret|token' infra/server-notes` hanya menemukan placeholder.
 
-5. **Perbaikan kecil infra.**
+4. **Perbaikan kecil infra.**
    Lokasi: `infra/`. (a) `paas-firewall.sh up` dan `test-isolation.sh` mencetak peringatan bila `net.bridge.bridge-nf-call-iptables` bukan `1`; (b) pin `tecnativa/docker-socket-proxy` ke versi/digest yang lulus uji (`docker image inspect` di VivoBook); (c) hapus `/tmp/paas-infra` di VivoBook.
    **Selesai bila:** perubahan ter-commit, skrip diuji ulang (13 lulus/0 gagal), dan `docker compose config` memakai tag/digest yang dipin.
+
+5. **Siapkan ingress Cloudflare Tunnel untuk Caddy (sebelum deploy pertama Fase 1).**
+   Lokasi: VivoBook `/etc/cloudflared/config.yml` dan dashboard Cloudflare (DNS). Cadangkan config dulu. Tambah ingress `- hostname: "*.gilanglab.web.id"` → `service: http://127.0.0.1:8088` **setelah** entri `ai.gilanglab.web.id` (nasib entri usang itu ada di "Keputusan yang menunggu pemilik") dan **sebelum** `http_status:404`; buat DNS wildcard `*.gilanglab.web.id` (CNAME ke `<tunnel-id>.cfargotunnel.com`, proxied) bila belum ada. Validasi: `cloudflared tunnel ingress validate`, lalu `sudo systemctl restart cloudflared`.
+   **Selesai bila:** `curl -sI https://uji.gilanglab.web.id` dijawab Caddy (`404` "route belum dikonfigurasi", bukan error Cloudflare 502/1033), `katiberlsmacut.my.id` tetap 200 dan hostname lain tidak terpengaruh.
 
 ---
 
@@ -438,3 +440,4 @@ Di **akhir setiap sesi coding**, sebelum selesai:
 | 2026-12-20 | #15 | Commit `1bb9cbb` (LOQ): `HANDOFF.md` + 8 file `infra/`. Stack infra dipasang di VivoBook (`/srv/paas/infra`, rsync tanpa `.env`, `.env` dibuat di server): tiga container `Up`, `healthz` `ok`, `katiberlsmacut.my.id` 200; RAM available `2,7Gi`. Pra-cek: tidak ada route `10.77.*`, port `8088` bebas, `br_netfilter` belum dimuat. Kesalahan langkah: blok verifikasi Docker sempat dijalankan di LOQ (tanpa dampak). File liar di root repo LOQ (potongan `sh -c ...`) belum ter-commit, perlu dihapus. | `HANDOFF.md` (update) | Belum terverifikasi di VivoBook: health `paas_caddy`/`paas_shared_db`, IP statis, blokir proxy, Admin API (Docker); memuat `br_netfilter`; `paas-firewall.sh up` dan `test-isolation.sh`. |
 | 2026-12-20 | #16 | Verifikasi Docker di VivoBook lulus (health, IP, proxy 403/200, Admin API). `br_netfilter` dimuat + dipersist; `paas-firewall.sh up` dipasang manual; `test-isolation.sh` 12 lulus/1 gagal, kegagalan tenant↔tenant dijelaskan oleh `bridge-nf-call-iptables=0` (rollback ikut dijalankan secara keliru). Commit `cc8ab36` (HANDOFF). | `HANDOFF.md` (update) | Perlu: set sysctl `1` dan ulangi uji (target 13/0), pasang `paas-firewall.service`, uji reboot kedua. File liar 17,5 KB di root repo LOQ masih ada (belum ter-commit; periksa lalu hapus). |
 | 2026-12-20 | #17 | `bridge-nf-call-iptables` dikembalikan ke `1`; `test-isolation.sh` **13 lulus, 0 gagal** (termasuk tenant↔tenant di `paas_db_net`). `paas-firewall.service` dipasang (`enabled`, `active`), jump `DOCKER-USER → PAAS-FWD` dan `INPUT → PAAS-IN` (sebelum `ts-input`) terverifikasi; `katiberlsmacut.my.id` 200. Fase 0b selesai. File liar di root repo LOQ sudah hilang. Commit `52ccc21`. `HANDOFF.md`: checkbox Fase 0 diperbarui, Next Actions disusun ulang, bagian "Keputusan yang menunggu pemilik" ditambahkan. | `HANDOFF.md` (update) | Persistensi firewall setelah reboot belum teruji; target RAM `~3,1 GiB` belum tercapai (`2,7`); image tenant (0c) belum dikerjakan. |
+| 2026-12-20 | #18 | Uji reboot kedua **lulus** (4 menit setelah boot): service `active`, sysctl `1` otomatis, rule firewall bertahan, lima container naik sendiri (tiga dengan healthcheck `healthy`), `portainer` tidak naik, zram prio `100`, `healthz` `ok`, `katiberlsmacut.my.id` 200, `test-isolation.sh` 13/0, available `2,8Gi`. Fase 0b ditutup. Next Actions: 0c, 1a, dokumentasi server, perbaikan kecil, ingress Cloudflare. | `HANDOFF.md` (update) | Image tenant (0c) dan keputusan target RAM masih menunggu. Jendela balapan firewall vs container saat boot belum dibuktikan (hanya diamati tidak bermasalah). |
