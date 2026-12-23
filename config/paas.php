@@ -19,4 +19,8 @@ return [
 
     // Root bind-mount tenant di host (volume: {tenant_root}/tenants/{id}/...).
     'tenant_root' => env('PAAS_TENANT_ROOT', '/srv/paas'),
+
+    // Nama container Caddy yang dipasang portal ke setiap network tenant
+    // agar bisa menjangkau tenant_{id}_app:8080 (Stage 1F).
+    'caddy_container_name' => env('PAAS_CADDY_CONTAINER', 'paas_caddy'),
 ];

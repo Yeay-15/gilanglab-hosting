@@ -172,6 +172,40 @@ class DockerProxyClient
         $this->request('DELETE', '/networks/'.urlencode($idOrName), null, [204, 404]);
     }
 
+    /**
+     * Pasang container yang sudah ada (mis. paas_caddy) ke network lain.
+     * 409 = sudah terhubung, diperlakukan sebagai sukses (idempotent).
+     */
+    public function connectContainerToNetwork(string $networkIdOrName, string $containerIdOrName): void
+    {
+        try {
+            $this->request('POST', '/networks/'.urlencode($networkIdOrName).'/connect', [
+                'Container' => $containerIdOrName,
+            ], [200, 201]);
+        } catch (DockerProxyException $e) {
+            if ($e->statusCode !== 409) {
+                throw $e;
+            }
+        }
+    }
+
+    public function disconnectContainerFromNetwork(string $networkIdOrName, string $containerIdOrName): void
+    {
+        // API Docker: disconnect adalah POST (DELETE -> 405, terbukti sesi #29).
+        // Podman compat kadang membalas 500 "is not connected to network"
+        // padahal pemutusan sudah terjadi — untuk operasi idempotent ini
+        // pesan itu diperlakukan sebagai sukses (terbukti sesi #29).
+        try {
+            $this->request('POST', '/networks/'.urlencode($networkIdOrName).'/disconnect', [
+                'Container' => $containerIdOrName,
+            ], [204, 404]);
+        } catch (DockerProxyException $e) {
+            if (! str_contains($e->responseBody, 'not connected to network')) {
+                throw $e;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------
     // Containers
     // ------------------------------------------------------------------

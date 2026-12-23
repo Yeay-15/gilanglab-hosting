@@ -161,6 +161,42 @@ class DockerProxyClientTest extends TestCase
         });
     }
 
+    public function test_connect_container_to_network_treats_409_as_success(): void
+    {
+        Http::fake([
+            'docker_socket_proxy:2375/*' => Http::response(['message' => 'container already exists in network'], 409),
+        ]);
+
+        $this->client->connectContainerToNetwork('tenant_7_net', 'paas_caddy');
+        $this->addToAssertionCount(1); // tidak throw = sukses
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/networks/tenant_7_net/connect')
+            && $request['Container'] === 'paas_caddy');
+    }
+
+    public function test_disconnect_container_from_network(): void
+    {
+        Http::fake([
+            'docker_socket_proxy:2375/*' => Http::response([], 204),
+        ]);
+
+        $this->client->disconnectContainerFromNetwork('tenant_7_net', 'paas_caddy');
+
+        Http::assertSent(fn (Request $request) => $request->method() === 'POST'
+            && str_contains($request->url(), '/networks/tenant_7_net/disconnect')
+            && $request['Container'] === 'paas_caddy');
+    }
+
+    public function test_disconnect_treats_podman_not_connected_500_as_success(): void
+    {
+        Http::fake([
+            'docker_socket_proxy:2375/*' => Http::response(['message' => 'container x is not connected to network y'], 500),
+        ]);
+
+        $this->client->disconnectContainerFromNetwork('tenant_7_net', 'paas_caddy');
+        $this->addToAssertionCount(1); // tidak throw = sukses
+    }
+
     public function test_proxy_error_throws_docker_proxy_exception(): void
     {
         Http::fake([
