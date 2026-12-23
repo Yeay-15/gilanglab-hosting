@@ -16,4 +16,7 @@ return [
 
     // Base URL Caddy Admin API untuk CaddyRouteManager (Stage 1F, PRD bag. 9).
     'caddy_admin_url' => env('PAAS_CADDY_ADMIN_URL', 'http://caddy:2019'),
+
+    // Root bind-mount tenant di host (volume: {tenant_root}/tenants/{id}/...).
+    'tenant_root' => env('PAAS_TENANT_ROOT', '/srv/paas'),
 ];
