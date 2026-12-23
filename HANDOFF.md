@@ -6,9 +6,9 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-23 (sesi #24) |
-| **Fase aktif** | Fase 0 selesai kecuali keputusan target RAM: hardening, zram, stack infra, firewall tenant (termasuk dua kali reboot) **dan image tenant (0c) terpasang dan teruji di VivoBook/Docker** (2026-12-23: `test-image.sh` 13 lulus/0 gagal untuk `:8.3` dan `:8.4`, termasuk asersi limit/memswap/pids/tmpfs). Lanjut Fase 1a (fondasi domain portal) di LOQ. |
-| **Status keseluruhan** | **~0% fitur portal.** Repo git di `main` (commit `8441e85`: `images/tenant/` + HANDOFF sesi #23). Image `gilanglab/laravel-tenant:8.3`/`:8.4` sudah termuat di Docker VivoBook. Belum ada kode domain portal. |
+| **Tanggal update terakhir** | 2026-12-23 (sesi #25) |
+| **Fase aktif** | Fase 0 selesai kecuali keputusan target RAM: hardening, zram, stack infra, firewall tenant (termasuk dua kali reboot) **dan image tenant (0c) terpasang dan teruji di VivoBook/Docker** (2026-12-23: `test-image.sh` 13 lulus/0 gagal untuk `:8.3` dan `:8.4`, termasuk asersi limit/memswap/pids/tmpfs). Fase 1a fondasi domain (migrasi PRD bag. 7 + model + `PlanSeeder`) selesai sesi #25; lanjut Stage 1B (auth, role, frontend) di LOQ. |
+| **Status keseluruhan** | **~5% fitur portal (fondasi data).** Image tenant termuat di Docker VivoBook (sesi #24). Migrasi domain, model Eloquent, `PlanSeeder`, dan 5 test baru ter-commit di sesi #25 (`php artisan test` 7 lulus, Pint bersih). Belum ada auth/UI/domain logic. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
 | **Pemilik produk** | Gilang Akbar Hadikosyah |
 | **Target rilis** | 2026-12 / awal 2027 |
@@ -190,15 +190,15 @@ Sumber: output terminal pengguna (`git status`, `ls -la`, `cat compose.yaml`, `g
 ├── composer.json / composer.lock # laravel/framework ^13.17, php ^8.3, config.platform.php = 8.3.0
 ├── package.json / package-lock.json / vite.config.js / .npmrc
 ├── artisan  phpunit.xml  .editorconfig  .gitattributes  .gitignore  .env.example
-├── app/            Http/Controllers/Controller.php, Models/User.php, Providers/AppServiceProvider.php
+├── app/            Http/Controllers/Controller.php, Models/{User,Plan,Subscription,Project,ProjectDomain,Deployment,Backup,AuditLog}.php, Providers/AppServiceProvider.php
 ├── bootstrap/      app.php, providers.php
 ├── config/         app, auth, cache, database, filesystems, logging, mail, queue, services, session
-├── database/       migrations: users, cache, jobs (3 bawaan) · factories/UserFactory · seeders/DatabaseSeeder
+├── database/       migrations: users(+role/status), cache, jobs + plans, subscriptions, projects, project_domains, deployments, backups, audit_logs (sesi #25) · factories/UserFactory · seeders/DatabaseSeeder+PlanSeeder
 ├── public/         index.php, .htaccess, favicon.ico, robots.txt
 ├── resources/      css/app.css, js/app.js, views/welcome.blade.php
 ├── routes/         web.php, console.php
 ├── storage/        hanya placeholder .gitignore
-├── tests/          TestCase, Feature/ExampleTest, Unit/ExampleTest
+├── tests/          TestCase, Feature/ExampleTest, Unit/ExampleTest, Feature/CreatePlanTableTest, Feature/ProjectConstraintsTest (sesi #25)
 ├── infra/          compose.yaml + compose.dev.yaml, caddy/Caddyfile, mariadb/paas.cnf, firewall/ (ter-commit `1bb9cbb`)
 └── images/tenant/  Dockerfile, build.sh, test-image.sh (ter-commit bersama HANDOFF sesi #23)
 ```
@@ -245,7 +245,7 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ### Fase 1 — MVP Portal & Deploy Manual (Dev LOQ → Deploy VivoBook)
 - [x] Skeleton Laravel 13 ter-commit di root repo (ADR-10)
-- [ ] Auth, role admin/client, migrasi domain & seeder `plans`
+- [ ] Auth, role admin/client, migrasi domain & seeder `plans` *(sebagian selesai sesi #25: migrasi domain PRD bag. 7 + model + `PlanSeeder` + test selesai dan ter-commit; auth & role middleware menyusul di Stage 1B)*
 - [ ] Alur langganan manual + indikator slot RAM
 - [ ] CRUD project + validasi slug + auto-provision DB + editor `.env` terenkripsi
 - [ ] Queue worker `deploys` (serial): clone public → composer → symlink atomik → spawn container → route Caddy
@@ -271,11 +271,11 @@ Semua `[ ]`: tidak ada bukti di repo bahwa item apa pun selesai. Item server Fas
 
 ## 6. Daftar Tugas Berikutnya (Exact Next Actions)
 
-*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook; zram aktif; hardening container eksisting (`katiber_app`, `katiber_db`, `portainer`); uji reboot pertama lulus (2026-12-19); Fase 0b: stack infra + firewall tenant teruji di LOQ dan VivoBook, uji reboot kedua lulus (2026-12-20); Fase 0c: image tenant `:8.3`/`:8.4` ter-commit (`8441e85`), ter-transfer dan lulus uji Docker di VivoBook (2026-12-23).)*
+*(Selesai: init repo `7839c1b`; validasi PHP 8.3 + MariaDB dev `eb89109`; audit baseline VivoBook; zram aktif; hardening container eksisting (`katiber_app`, `katiber_db`, `portainer`); uji reboot pertama lulus (2026-12-19); Fase 0b: stack infra + firewall tenant teruji di LOQ dan VivoBook, uji reboot kedua lulus (2026-12-20); Fase 0c: image tenant `:8.3`/`:8.4` ter-commit (`8441e85`), ter-transfer dan lulus uji Docker di VivoBook (2026-12-23); Fase 1a: migrasi domain PRD bag. 7 + model + `PlanSeeder` + test (sesi #25).)*
 
-1. **Fase 1a (di LOQ): fondasi domain portal.**
-   Lokasi: `database/migrations/`, `database/seeders/`, `app/Models/`. Tambah kolom `role`/`status` pada `users`, migrasi `plans`, `subscriptions`, `projects`, `project_domains`, `deployments`, `backups`, `audit_logs` sesuai PRD bag. 7, plus `PlanSeeder` (`Starter`, `Standard`, `Pro`). Tulis feature test untuk seeder dan constraint unik (`slug`, `domain`, `container_name`).
-   **Selesai bila:** `php artisan migrate:fresh --seed` sukses di DB `mariadb:10.11` dev, `php artisan test` hijau di container PHP 8.3, skema cocok dengan PRD bag. 7.
+1. **Stage 1B (di LOQ): auth, role, dan frontend stack (PRD bag. 6.1).**
+   Cara: `npm install daisyui alpinejs` (vite container) + Tailwind v4 yang sudah ada; auth via Laravel Breeze (`composer require laravel/breeze --dev`, `php artisan breeze:install blade` di container PHP 8.3) — **atau auth manual bila pemilik menolak Breeze** (keputusan di awal sesi). Registrasi memaksa `role=client`; admin pertama dibuat manual via tinker. Middleware `EnsureRole` (daftar di `bootstrap/app.php`): grup admin → plan/subsidi/monitoring, grup client → project sendiri; `trustProxies` untuk Caddy/cloudflared. `role`/`status` pada `users` **tidak** fillable (sudah diterapkan di `app/Models/User.php`).
+   **Selesai bila:** register/login/logout/reset password berjalan, client kena 403 di URL admin, `php artisan test` hijau termasuk test role, `npm run build` sukses, Pint bersih.
 
 2. **Dokumentasikan konfigurasi server ke repo.**
    Lokasi: `infra/server-notes/`. Isi: compose final `katiber_app`, definisi stack `katiber-web` (password disamarkan), perintah `docker run` `portainer`, `/etc/systemd/zram-generator.conf`, `/etc/cloudflared/config.yml` (tanpa kredensial).
@@ -449,3 +449,4 @@ Di **akhir setiap sesi coding**, sebelum selesai:
 | 2026-12-22 | #22 | `stat` membuktikan `/run` `33:33` di image tenant (dan di image dasar), sedangkan `/var/www` dan `/etc/nginx` `1000:1000`: chown `/run` tidak tersimpan dari build Podman. `--tmpfs /run:...uid=1000` ditolak Podman (`unknown mount option`), kesalahan saya pada perintah uji. Referensi s6-overlay diperiksa: pemeriksaan `/run` di preinit, env `S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES` (≥ 3.2.1.0). | `HANDOFF.md` (update) | Belum terbukti: `v4`/`v5` (tmpfs `mode=1777` + env) berjalan; versi s6-overlay di image; perilaku pada Docker di VivoBook. |
 | 2026-12-22 | #23 | Perbaikan `no-new-privileges` **terbukti di LOQ/Podman**: s6-overlay `3.2.3.2`; `v4`/`v5` (tmpfs `/run` `mode=1777` + env) `running`. Env di-ENV-kan ke `images/tenant/Dockerfile`; `test-image.sh` diperbarui (tmpfs, mount engine-aware `:ro,z` Podman / `:ro` Docker, asersi tmpfs cabang Docker). Rebuild + uji: `:8.3` **10 lulus/0 gagal** (idle `34,66 MiB`) dan `:8.4` **10 lulus/0 gagal** (idle `35,81 MiB`), `process_idle_timeout=10` terkonfirmasi. Header + inventaris repo disinkronkan (`images/tenant/` masih untracked). | `HANDOFF.md`, `images/tenant/Dockerfile`, `images/tenant/test-image.sh` (ter-commit bersama sesi ini) | Belum terbukti di Docker VivoBook: opsi tmpfs `mode=`, asersi limit (`Memory=MemorySwap`, `PidsLimit`, `NanoCpus`), transfer `save \| load`. Checkbox Fase 0c tetap `[ ]` sampai uji Docker lulus. |
 | 2026-12-23 | #24 | **Fase 0c selesai.** Commit `8441e85` (`images/tenant/` + HANDOFF #23). Transfer kedua image ke VivoBook via SSH LAN (`podman save --format docker-archive \| ssh … docker load`; percobaan via Tailscale terputus karena laptop ditutup pemilik, diulang via LAN `192.168.1.25`): `Loaded image: gilanglab/laravel-tenant:8.3` dan `:8.4`. `test-image.sh` di Docker VivoBook: **13 lulus/0 gagal per tag** (termasuk limit `Memory=MemorySwap=256m`, `PidsLimit=100`, `NanoCpus=500000000`, `no-new-privileges`, tmpfs `/run`); memori idle `34,37 MiB` (`8.3`) / `26,1 MiB` (`8.4`); `katiberlsmacut.my.id` tetap 200, `available 2,7Gi`. Checkbox Fase 0c dicentang `[x]`; Next Actions ditulis ulang (1a jadi #1). | `HANDOFF.md` (update) | Keputusan target RAM (DoD `~3,1 GiB` vs terukur `2,7 GiB`) tetap menunggu pemilik. Berikutnya: Fase 1a fondasi domain portal di LOQ. |
+| 2026-12-23 | #25 | **Fase 1a fondasi domain selesai.** `users` +`role`/`status`; migrasi `plans`, `subscriptions`, `projects`, `project_domains`, `deployments`, `backups`, `audit_logs` sesuai PRD bag. 7 (tambahan `plans.max_custom_domains` karena PRD bag. 4 membatasi Pro maks. 2 domain tanpa kolom padanan; `projects.subscription_id` nullable agar draft bisa dibuat sebelum aktivasi); model Eloquent + relasi + casts `encrypted`/`encrypted:array`; `PlanSeeder` Starter/Standard/Pro (harga IDR **placeholder** 15000/35000/75000 — keputusan pemilik); `DatabaseSeeder` memanggil `PlanSeeder`, user test hanya di `local`. Gotcha dev baru: volume `db_data` lama: `root@'%'` hanya punya `USAGE` — diperbaiki dengan `GRANT ALL … WITH GRANT OPTION` khusus container dev (root/root). Verifikasi di container PHP 8.3.38 + MariaDB 10.11.20: `migrate:fresh --seed` sukses, `php artisan test` **7 lulus** (5 baru: seeder, unik slug/domain/container, roundtrip encrypted), Pint bersih. Laravel Boost **tidak** dipasang (gotcha HANDOFF: butuh persetujuan eksplisit pemilik). | `database/migrations/*`, `app/Models/{Plan,Subscription,Project,ProjectDomain,Deployment,Backup,AuditLog,User}.php`, `database/seeders/{PlanSeeder,DatabaseSeeder}.php`, `tests/Feature/{CreatePlanTableTest,ProjectConstraintsTest}.php`, `HANDOFF.md` | Harga plan placeholder menunggu keputusan pemilik. Stage 0B (pin socket-proxy, warning firewall, server-notes, ingress) belum dikerjakan — masuk antrean setelah 1B atau disela bila perlu. Berikutnya: Stage 1B auth/role/frontend. |

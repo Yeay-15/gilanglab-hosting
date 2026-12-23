@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('role', 20)->default('client'); // admin | client (PRD bag. 7)
+            $table->string('status', 20)->default('active'); // active | suspended
             $table->rememberToken();
             $table->timestamps();
         });
