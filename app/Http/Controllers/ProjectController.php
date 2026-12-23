@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Jobs\DeployProjectJob;
 use App\Models\Project;
 use App\Models\Subscription;
 use App\Services\Database\TenantDatabaseProvisioner;
@@ -151,6 +152,16 @@ class ProjectController extends Controller
         ]);
 
         return back()->with('status', 'Environment tersimpan. Berlaku setelah container di-restart/deploy.');
+    }
+
+    public function deploy(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        DeployProjectJob::dispatch($project->id)
+            ->onQueue('deploys');
+
+        return back()->with('status', 'Deploy antre (queue deploys). Status akan berubah saat worker memproses.');
     }
 
     public function destroy(Request $request, Project $project): RedirectResponse

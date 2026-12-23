@@ -23,4 +23,8 @@ return [
     // Nama container Caddy yang dipasang portal ke setiap network tenant
     // agar bisa menjangkau tenant_{id}_app:8080 (Stage 1F).
     'caddy_container_name' => env('PAAS_CADDY_CONTAINER', 'paas_caddy'),
+
+    // Base URL HTTP Caddy untuk health check deploy (Stage 1G): portal tidak
+    // berada di network tenant, jadi probe dilakukan lewat Caddy + Host header.
+    'caddy_http_url' => env('PAAS_CADDY_HTTP_URL', 'http://caddy:8088'),
 ];

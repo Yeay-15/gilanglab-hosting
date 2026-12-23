@@ -19,6 +19,17 @@
                 </details>
             </div>
 
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold">Deploy</h3>
+                    <p class="text-sm text-gray-500">Clone ulang repo, build, dan restart container tenant.</p>
+                </div>
+                <form method="POST" action="{{ route('projects.deploy', $project) }}">
+                    @csrf
+                    <button class="btn btn-primary">Deploy Sekarang</button>
+                </form>
+            </div>
+
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold mb-3">Pengaturan</h3>
                 <form method="POST" action="{{ route('projects.update', $project) }}" class="flex flex-wrap gap-3 items-end">

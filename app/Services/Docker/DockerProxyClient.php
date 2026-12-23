@@ -27,6 +27,14 @@ class DockerProxyClient
 
     private const TMPFS_RUN = 'rw,exec,nosuid,nodev,mode=1777';
 
+    /** @var list<string> Image yang boleh dipakai builder container ephemeral (Stage 1G). */
+    private const BUILDER_IMAGES = [
+        'composer:2',
+        'gilanglab/laravel-tenant:8.3',
+        'gilanglab/laravel-tenant:8.4',
+        'node:22-alpine',
+    ];
+
     public function __construct(
         private readonly string $baseUrl,
     ) {}
@@ -71,6 +79,10 @@ class DockerProxyClient
                 'Tmpfs' => ['/run' => self::TMPFS_RUN],
                 'Binds' => [
                     $this->tenantRoot().'/tenants/'.$project->id.'/current:/var/www/html:ro',
+                    // Shared persistent assets sebagai mount (bukan symlink:
+                    // symlink absolut host tidak resolve di dalam container).
+                    $this->tenantRoot().'/tenants/'.$project->id.'/shared/.env:/var/www/html/.env:ro',
+                    $this->tenantRoot().'/tenants/'.$project->id.'/shared/storage:/var/www/html/storage:rw',
                 ],
                 'RestartPolicy' => ['Name' => 'unless-stopped'],
             ],
@@ -139,8 +151,79 @@ class DockerProxyClient
                 throw new InvalidArgumentException('Bind mount di luar allowlist tenant: '.$bind);
             }
 
-            if ($target !== '/var/www/html') {
-                throw new InvalidArgumentException('Target bind mount harus /var/www/html: '.$bind);
+            if (! in_array($target, ['/var/www/html', '/var/www/html/.env', '/var/www/html/storage'], true)) {
+                throw new InvalidArgumentException('Target bind mount tidak diizinkan: '.$bind);
+            }
+        }
+    }
+
+    /**
+     * Validasi payload builder container (composer/artisan/node ephemeral).
+     * Jalur ini SENGAJA terpisah dari assertSafePayload() tenant agar
+     * validator tenant tidak pernah longgar.
+     *
+     * @param  array<string,mixed>  $payload
+     */
+    public function assertSafeBuilderPayload(array $payload, int $tenantId): void
+    {
+        $image = $payload['Image'] ?? null;
+
+        if (! is_string($image) || ! in_array($image, self::BUILDER_IMAGES, true)) {
+            throw new InvalidArgumentException('Image builder tidak diizinkan: '.var_export($image, true));
+        }
+
+        $host = $payload['HostConfig'] ?? [];
+
+        if (! empty($host['Privileged'])) {
+            throw new InvalidArgumentException('Privileged container dilarang.');
+        }
+
+        if ((int) ($host['Memory'] ?? 0) <= 0) {
+            throw new InvalidArgumentException('Builder container wajib punya batas Memory.');
+        }
+
+        $allowedPrefix = $this->tenantRoot().'/tenants/'.$tenantId.'/';
+
+        foreach ((array) ($host['Binds'] ?? []) as $bind) {
+            $parts = explode(':', (string) $bind, 3);
+            $source = $parts[0] ?? '';
+            $target = $parts[1] ?? '';
+
+            if (! str_starts_with($source, $allowedPrefix)) {
+                throw new InvalidArgumentException('Bind builder di luar allowlist tenant: '.$bind);
+            }
+
+            if (! in_array($target, ['/app', '/var/www/html', '/var/www/html/.env', '/var/www/html/storage'], true)) {
+                throw new InvalidArgumentException('Target bind builder tidak diizinkan: '.$bind);
+            }
+        }
+    }
+
+    /**
+     * Jalankan builder container sampai selesai, kembalikan exit code + log,
+     * lalu hapus container (force). Dipakai composer/artisan/node (Stage 1G).
+     *
+     * @param  array<string,mixed>  $payload
+     * @return array{exit_code:int, logs:string, container_id:string}
+     */
+    public function runEphemeral(string $name, array $payload, int $tenantId): array
+    {
+        $this->assertSafeBuilderPayload($payload, $tenantId);
+
+        $response = $this->request('POST', '/containers/create', $payload, [201], ['name' => $name]);
+        $id = (string) ($response['Id'] ?? throw new DockerProxyException('Response create builder tanpa Id.'));
+
+        try {
+            $this->request('POST', '/containers/'.urlencode($id).'/start', null, [204, 304]);
+            $exitCode = $this->waitContainer($id);
+            $logs = $this->containerLogs($id, 500);
+
+            return ['exit_code' => $exitCode, 'logs' => $logs, 'container_id' => $id];
+        } finally {
+            try {
+                $this->removeContainer($id, true);
+            } catch (DockerProxyException) {
+                // Container builder harus hilang; kegagalan cleanup dicatat pemanggil bila perlu.
             }
         }
     }

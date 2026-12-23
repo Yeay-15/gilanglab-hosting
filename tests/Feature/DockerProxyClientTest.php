@@ -58,7 +58,11 @@ class DockerProxyClientTest extends TestCase
         $this->assertSame(100, $host['PidsLimit']);
         $this->assertContains('no-new-privileges:true', $host['SecurityOpt']);
         $this->assertSame('rw,exec,nosuid,nodev,mode=1777', $host['Tmpfs']['/run']);
-        $this->assertSame(['/srv/paas/tenants/7/current:/var/www/html:ro'], $host['Binds']);
+        $this->assertSame([
+            '/srv/paas/tenants/7/current:/var/www/html:ro',
+            '/srv/paas/tenants/7/shared/.env:/var/www/html/.env:ro',
+            '/srv/paas/tenants/7/shared/storage:/var/www/html/storage:rw',
+        ], $host['Binds']);
         $this->assertSame('unless-stopped', $host['RestartPolicy']['Name']);
 
         $networks = array_keys($spec['NetworkingConfig']['EndpointsConfig']);

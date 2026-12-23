@@ -94,7 +94,15 @@ class TenantEnvFactory
                 throw new InvalidArgumentException('Baris env tidak valid: '.$line);
             }
 
-            $env[$m[1]] = $m[2];
+            $value = $m[2];
+
+            // Nilai ber-quote (ditulis render() untuk nilai berisi spasi):
+            // lepas quote luarnya dan kembalikan escape.
+            if (strlen($value) >= 2 && $value[0] === '"' && str_ends_with($value, '"')) {
+                $value = stripcslashes(substr($value, 1, -1));
+            }
+
+            $env[$m[1]] = $value;
         }
 
         return $env;
@@ -109,6 +117,11 @@ class TenantEnvFactory
     {
         $lines = [];
         foreach ($env as $key => $value) {
+            // Nilai berisi spasi/karakter khusus wajib di-quote, kalau tidak
+            // dotenv menolak seluruh file (terbukti: APP_NAME berisi spasi).
+            if (preg_match('/[\s#\'"]/', (string) $value)) {
+                $value = '"'.addcslashes((string) $value, '"\\').'"';
+            }
             $lines[] = $key.'='.$value;
         }
 

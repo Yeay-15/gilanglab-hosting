@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Database\TenantDatabaseProvisioner;
+use App\Services\Environment\TenantEnvFactory;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -166,6 +167,19 @@ class ProjectProvisioningTest extends TestCase
         $this->assertSame($project->db_name, $env['DB_DATABASE']);
         $this->assertSame('nilai', $env['CUSTOM_KEY']);
         $this->assertNotEmpty($env['APP_KEY']);
+    }
+
+    public function test_env_factory_render_quotes_values_containing_spaces(): void
+    {
+        $factory = new TenantEnvFactory;
+
+        $rendered = $factory->render(['APP_NAME' => 'Manual Deploy', 'PLAIN' => 'simple']);
+        $this->assertStringContainsString('APP_NAME="Manual Deploy"', $rendered);
+        $this->assertStringContainsString('PLAIN=simple', $rendered);
+
+        $parsed = $factory->parse($rendered);
+        $this->assertSame('Manual Deploy', $parsed['APP_NAME']);
+        $this->assertSame('simple', $parsed['PLAIN']);
     }
 
     public function test_other_user_cannot_view_project_and_owner_can_destroy(): void
