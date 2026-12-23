@@ -84,6 +84,33 @@ return [
             ]) : [],
         ],
 
+        // Koneksi provisioning tenant (Stage 1D, opsi 1): akun khusus
+        // paas_provisioner dengan hak terbatas tenant_* di paas_shared_db.
+        // Fallback ke kredensial DB utama hanya bila env provisioner kosong
+        // (dev lokal); produksi WAJIB mengisi DB_PROVISIONER_*.
+        'provisioner' => [
+            'driver' => 'mysql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            // Sengaja tanpa database default: provisioner tidak punya hak
+            // akses ke skema portal (paas_system) dan MariaDB menolak koneksi
+            // yang memilih skema tanpa privilege di skema itu (error 1044).
+            // Semua statement provisioning menyebut nama DB secara penuh.
+            'database' => env('DB_PROVISIONER_DATABASE', ''),
+            'username' => env('DB_PROVISIONER_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('DB_PROVISIONER_PASSWORD', env('DB_PASSWORD', '')),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
