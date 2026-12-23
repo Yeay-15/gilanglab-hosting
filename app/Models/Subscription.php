@@ -40,4 +40,25 @@ class Subscription extends Model
         return $this->status === 'active'
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }
+
+    /**
+     * Total RAM (MB) yang sudah dialokasikan subscription aktif & belum kedaluwarsa.
+     */
+    public static function allocatedRamMb(): int
+    {
+        return (int) static::query()
+            ->join('plans', 'plans.id', '=', 'subscriptions.plan_id')
+            ->where('subscriptions.status', 'active')
+            ->where(fn ($q) => $q->whereNull('subscriptions.expires_at')
+                ->orWhere('subscriptions.expires_at', '>', now()))
+            ->sum('plans.ram_limit_mb');
+    }
+
+    /**
+     * Apakah plan masih muat dalam budget RAM server (config/paas.php)?
+     */
+    public static function planFitsBudget(Plan $plan): bool
+    {
+        return static::allocatedRamMb() + $plan->ram_limit_mb <= (int) config('paas.ram_budget_mb', 2200);
+    }
 }

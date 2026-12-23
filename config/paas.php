@@ -1,0 +1,19 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | GilangLab Hosting (Portal) configuration
+    |--------------------------------------------------------------------------
+    | Budget RAM bersih tenant di server produksi ~2,200 MiB (HANDOFF bag. 3,
+    | PRD bag. 3). Subscription baru hanya boleh diaktifkan admin selama
+    | total ram_limit_mb subscription aktif tidak melewati budget ini.
+    */
+    'ram_budget_mb' => (int) env('PAAS_RAM_BUDGET_MB', 2200),
+
+    // Base URL Docker API untuk DockerProxyClient (Stage 1E, PRD bag. 9).
+    'docker_api_url' => env('PAAS_DOCKER_API_URL', 'http://docker_socket_proxy:2375'),
+
+    // Base URL Caddy Admin API untuk CaddyRouteManager (Stage 1F, PRD bag. 9).
+    'caddy_admin_url' => env('PAAS_CADDY_ADMIN_URL', 'http://caddy:2019'),
+];
