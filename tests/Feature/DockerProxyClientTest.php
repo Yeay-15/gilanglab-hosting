@@ -188,6 +188,16 @@ class DockerProxyClientTest extends TestCase
         $this->addToAssertionCount(1); // Docker 403 already-exists = sukses idempotent
     }
 
+    public function test_connect_treats_podman_403_already_connected_as_success(): void
+    {
+        Http::fake([
+            'docker_socket_proxy:2375/*' => Http::response(['message' => 'container x is already connected to network tenant_7_net: network is already connected'], 403),
+        ]);
+
+        $this->client->connectContainerToNetwork('tenant_7_net', 'paas_caddy');
+        $this->addToAssertionCount(1);
+    }
+
     public function test_disconnect_container_from_network(): void
     {
         Http::fake([

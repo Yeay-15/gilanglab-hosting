@@ -65,6 +65,7 @@ class GitDeployService
 
             $this->prepareSharedStorage($project, $releasePath);
             $this->runComposerInstall($project, $releasePath, $deployment);
+            $this->runNodeBuildIfNeeded($project, $releasePath, $deployment);
             $this->runArtisanSteps($project, $releasePath, $deployment);
 
             $this->switchCurrentSymlink($project, $releasePath);
@@ -264,6 +265,109 @@ class GitDeployService
 
         if ($result['exit_code'] !== 0) {
             throw new \RuntimeException('composer install gagal (exit '.$result['exit_code'].').');
+        }
+    }
+
+    /**
+     * Fallback builder Node (Fase 2D): hanya bila manifest Vite belum ada di
+     * repo dan ada package.json. Jalur utama tetap manifest dari repo (PRD 6.3).
+     */
+    private function runNodeBuildIfNeeded(Project $project, string $releasePath, Deployment $deployment): void
+    {
+        if (file_exists($releasePath.'/public/build/manifest.json')) {
+            $this->log($deployment, 'public/build/manifest.json sudah ada di repo, build Node dilewati.');
+
+            return;
+        }
+
+        if (! file_exists($releasePath.'/package.json')) {
+            $this->log($deployment, 'Tidak ada package.json, build Node dilewati.');
+
+            return;
+        }
+
+        $this->log($deployment, 'Build frontend dengan node:22-alpine...');
+
+        $script = 'if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi && npm run build';
+
+        $result = $this->docker->runEphemeral(
+            'paas-builder-node-'.$deployment->id,
+            [
+                'Image' => 'node:22-alpine',
+                'Entrypoint' => ['nice', '-n', '19', 'sh'],
+                'Cmd' => ['-c', $script],
+                'WorkingDir' => '/app',
+                'HostConfig' => [
+                    'Memory' => 512 * 1024 * 1024,
+                    'NanoCpus' => 750_000_000,
+                    'Binds' => [$releasePath.':/app:rw'],
+                ],
+            ],
+            (int) $project->id,
+        );
+
+        $this->log($deployment, trim($result['logs']));
+
+        if ($result['exit_code'] !== 0) {
+            throw new \RuntimeException('Build Node gagal (exit '.$result['exit_code'].').');
+        }
+    }
+
+    /**
+     * Rollback 1-klik ke deployment sukses sebelumnya (Fase 2D):
+     * switch symlink current + recreate container + route Caddy.
+     * Mencatat deployment baru triggered_by=rollback.
+     */
+    public function rollbackTo(Project $project, Deployment $target): Deployment
+    {
+        if (empty($target->release_path) || ! is_dir($target->release_path)) {
+            throw new \InvalidArgumentException('Release tujuan rollback tidak ditemukan di server.');
+        }
+
+        $deployment = $project->deployments()->create([
+            'triggered_by' => 'rollback',
+            'status' => 'running',
+            'commit_sha' => $target->commit_sha,
+            'release_path' => $target->release_path,
+            'started_at' => now(),
+            'log_path' => $this->tenantRoot().'/logs/deploys/rollback-'.$target->id.'-'.now()->timestamp.'.log',
+        ]);
+
+        try {
+            $this->ensureDirectories($deployment->log_path);
+            $this->log($deployment, 'Rollback ke deployment #'.$target->id.' ('.$target->release_path.').');
+
+            $this->switchCurrentSymlink($project, $target->release_path);
+            // Compiled Blade views ada di shared storage dan bisa lebih baru
+            // dari source rilis lama — tanpa ini rollback menyajikan view
+            // rilis terakhir (terbukti di siklus manual sesi #40).
+            $this->clearCompiledViews($project);
+            $this->recreateTenantContainer($project);
+            $this->caddy->registerTenantRoute($project);
+
+            $project->update([
+                'status' => 'running',
+                'active_release_id' => $deployment->id,
+                'last_deployed_at' => now(),
+            ]);
+            $deployment->update(['status' => 'success', 'exit_code' => 0, 'finished_at' => now()]);
+            $this->log($deployment, 'Rollback selesai.');
+
+            return $deployment->fresh();
+        } catch (Throwable $e) {
+            $deployment->update(['status' => 'failed', 'exit_code' => 1, 'finished_at' => now()]);
+            $this->log($deployment, 'ROLLBACK GAGAL: '.$e->getMessage());
+
+            throw $e;
+        }
+    }
+
+    private function clearCompiledViews(Project $project): void
+    {
+        $viewsDir = $this->sharedPath($project, 'storage/framework/views');
+
+        foreach (glob($viewsDir.'/*.php') ?: [] as $compiled) {
+            unlink($compiled);
         }
     }
 

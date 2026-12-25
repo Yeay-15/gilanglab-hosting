@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Subscription;
 use App\Services\Database\TenantDatabaseProvisioner;
 use App\Services\Deploy\DeployKeyGenerator;
+use App\Services\Deploy\GitDeployService;
 use App\Services\Docker\DockerProxyClient;
 use App\Services\Docker\Exceptions\DockerProxyException;
 use App\Services\Environment\TenantEnvFactory;
@@ -29,6 +30,7 @@ class ProjectController extends Controller
         private readonly TenantEnvFactory $envFactory,
         private readonly DockerProxyClient $docker,
         private readonly DeployKeyGenerator $deployKeys,
+        private readonly GitDeployService $deployer,
     ) {}
 
     public function index(Request $request): View
@@ -337,6 +339,39 @@ class ProjectController extends Controller
         $project->update(['webhook_secret_encrypted' => Str::random(40)]);
 
         return back()->with('status', 'Webhook secret baru dibuat. Update secret di pengaturan webhook GitHub repo kamu.');
+    }
+
+    public function rollback(Request $request, Project $project, Deployment $deployment): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+        abort_unless($deployment->project_id === $project->id, 404);
+
+        try {
+            $this->deployer->rollbackTo($project, $deployment);
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            return back()->with('error', 'Rollback gagal: '.$e->getMessage());
+        }
+
+        return back()->with('status', 'Rollback selesai ke deployment #'.$deployment->id.'.');
+    }
+
+    /**
+     * Tail 200 baris terakhir storage/logs/laravel.log milik tenant (Fase 2D).
+     */
+    public function appLog(Request $request, Project $project): Response
+    {
+        $this->authorizeAccess($request, $project);
+
+        $tenantRoot = rtrim((string) config('paas.tenant_root', '/srv/paas'), '/');
+        $path = $tenantRoot.'/tenants/'.$project->id.'/shared/storage/logs/laravel.log';
+        abort_unless(is_file($path), 404);
+
+        $lines = file($path) ?: [];
+        $tail = implode('', array_slice($lines, -200));
+
+        return response($tail, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
     public function destroy(Request $request, Project $project): RedirectResponse

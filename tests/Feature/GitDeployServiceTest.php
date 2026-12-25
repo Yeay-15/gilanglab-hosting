@@ -87,7 +87,7 @@ class GitDeployServiceTest extends TestCase
         Mockery::close();
     }
 
-    private function makeFixtureRepo(string $suffix, bool $withArtisan): string
+    private function makeFixtureRepo(string $suffix, bool $withArtisan, bool $withNodeBuild = false): string
     {
         $src = storage_path('framework/testing/fixture-src-'.$suffix);
         $bare = storage_path('framework/testing/fixture-'.$suffix.'.git');
@@ -98,6 +98,13 @@ class GitDeployServiceTest extends TestCase
         File::put($src.'/public/index.php', '<?php echo json_encode(["ok"=>true]);');
         if ($withArtisan) {
             File::put($src.'/artisan', "#!/usr/bin/env php\n<?php // stub\n");
+        }
+        if ($withNodeBuild) {
+            File::put($src.'/package.json', json_encode([
+                'name' => 'fixture-app',
+                'scripts' => ['build' => 'node build.mjs'],
+            ]));
+            File::put($src.'/build.mjs', 'import {mkdirSync, writeFileSync} from "fs"; mkdirSync("public/build", {recursive:true}); writeFileSync("public/build/manifest.json", "{}");');
         }
 
         foreach ([
@@ -244,6 +251,84 @@ class GitDeployServiceTest extends TestCase
 
         $this->assertSame('success', $deployment->status);
         $this->assertSame(count($before), count($after), 'File deploy key sementara harus dihapus setelah clone.');
+    }
+
+    public function test_node_fallback_builds_when_manifest_missing(): void
+    {
+        $this->project->update(['git_repo_url' => $this->makeFixtureRepo(uniqid(), withArtisan: true, withNodeBuild: true)]);
+
+        [$docker, $caddy, $service] = $this->serviceWithMocks();
+        $docker->shouldReceive('runEphemeral')
+            ->once()
+            ->with(Mockery::pattern('/composer/'), Mockery::on(fn ($p) => ($p['Image'] ?? '') === 'composer:2'), Mockery::type('int'))
+            ->andReturn(['exit_code' => 0, 'logs' => 'composer ok', 'container_id' => 'b1']);
+        $docker->shouldReceive('runEphemeral')
+            ->once()
+            ->with(Mockery::pattern('/node/'), Mockery::on(fn ($p) => ($p['Image'] ?? '') === 'node:22-alpine'), Mockery::type('int'))
+            ->andReturnUsing(function ($name, $payload) {
+                // Tirukan build.mjs: manifest ditulis ke bind /app.
+                $source = explode(':', $payload['HostConfig']['Binds'][0], 2)[0];
+                File::ensureDirectoryExists($source.'/public/build');
+                File::put($source.'/public/build/manifest.json', '{}');
+
+                return ['exit_code' => 0, 'logs' => 'node ok', 'container_id' => 'b2'];
+            });
+        $docker->shouldReceive('runEphemeral')
+            ->once()
+            ->with(Mockery::pattern('/artisan/'), Mockery::on(fn ($p) => ($p['Image'] ?? '') === 'gilanglab/laravel-tenant:8.3'), Mockery::type('int'))
+            ->andReturn(['exit_code' => 0, 'logs' => 'artisan ok', 'container_id' => 'b3']);
+        $docker->shouldReceive('removeContainer')->once();
+        $docker->shouldReceive('createNetwork')->once()->andReturn('net1');
+        $docker->shouldReceive('buildTenantSpec')->once()->andReturn(['Image' => 'gilanglab/laravel-tenant:8.3']);
+        $docker->shouldReceive('createContainer')->once()->andReturn('cid1');
+        $docker->shouldReceive('startContainer')->once();
+        $caddy->shouldReceive('registerTenantRoute')->once();
+        Http::fake(['caddy:8088/*' => Http::response('ok', 200)]);
+
+        $deployment = $service->deploy($this->project->fresh());
+
+        $this->assertSame('success', $deployment->status);
+        $this->assertFileExists($deployment->release_path.'/public/build/manifest.json');
+    }
+
+    public function test_rollback_switches_current_and_recreates_container(): void
+    {
+        $tenantDir = $this->tenantRoot.'/tenants/'.$this->project->id;
+        $oldRelease = $tenantDir.'/releases/20260101000000';
+        File::ensureDirectoryExists($oldRelease.'/public');
+        File::put($oldRelease.'/public/index.php', '<?php echo "old";');
+        File::ensureDirectoryExists($tenantDir.'/shared');
+        symlink($oldRelease, $tenantDir.'/current');
+
+        $target = $this->project->deployments()->create([
+            'triggered_by' => 'manual',
+            'status' => 'success',
+            'commit_sha' => 'abc123',
+            'release_path' => $oldRelease,
+        ]);
+
+        // Compiled view dari rilis lain di shared storage harus dibersihkan
+        // saat rollback agar tidak menyajikan view basi.
+        $viewsDir = $tenantDir.'/shared/storage/framework/views';
+        File::ensureDirectoryExists($viewsDir);
+        File::put($viewsDir.'/stale.php', 'compiled-lama');
+
+        [$docker, $caddy, $service] = $this->serviceWithMocks();
+        $docker->shouldReceive('removeContainer')->once();
+        $docker->shouldReceive('createNetwork')->once()->andReturn('net1');
+        $docker->shouldReceive('buildTenantSpec')->once()->andReturn(['Image' => 'gilanglab/laravel-tenant:8.3']);
+        $docker->shouldReceive('createContainer')->once()->andReturn('cidR');
+        $docker->shouldReceive('startContainer')->once()->with('cidR');
+        $caddy->shouldReceive('registerTenantRoute')->once();
+
+        $rollback = $service->rollbackTo($this->project->fresh(), $target);
+
+        $this->assertSame('rollback', $rollback->triggered_by);
+        $this->assertSame('success', $rollback->status);
+        $this->assertSame('abc123', $rollback->commit_sha);
+        $this->assertSame($oldRelease, readlink($tenantDir.'/current'));
+        $this->assertSame($rollback->id, $this->project->fresh()->active_release_id);
+        $this->assertFileDoesNotExist($viewsDir.'/stale.php');
     }
 
     public function test_job_dispatch_sync_runs_service_once(): void

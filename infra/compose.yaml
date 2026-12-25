@@ -186,6 +186,29 @@ services:
       # Worker tidak menyajikan HTTP; matikan healthcheck warisan image.
       test: ["NONE"]
 
+  scheduler:
+    # Menjalankan schedule:work (disk-usage tiap 15 menit, Fase 2D).
+    image: gilanglab/portal:8.3
+    container_name: paas_scheduler
+    restart: unless-stopped
+    entrypoint: ["php", "artisan", "schedule:work"]
+    environment: *app-env
+    volumes:
+      - ${PAAS_TENANT_ROOT:-/srv/paas}:/srv/paas
+    networks:
+      - paas_db_net
+    depends_on:
+      paas_shared_db:
+        condition: service_healthy
+    mem_limit: 96m
+    memswap_limit: 96m
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /run:rw,exec,nosuid,nodev,mode=1777
+    healthcheck:
+      test: ["NONE"]
+
 networks:
   paas_ctrl:            # Caddy <-> portal (Admin API :2019). Tidak internal: Caddy mempublikasikan :8088.
     name: paas_ctrl

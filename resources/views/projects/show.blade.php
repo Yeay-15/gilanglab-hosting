@@ -151,6 +151,16 @@
                             <span class="badge {{ $deployment->status === 'success' ? 'badge-success' : ($deployment->status === 'failed' ? 'badge-error' : 'badge-warning') }}">{{ $deployment->status }}</span>
                             <span class="text-gray-400">{{ $deployment->triggered_by }}</span>
                             @if ($deployment->commit_sha)<code class="text-xs text-gray-400">{{ substr($deployment->commit_sha, 0, 8) }}</code>@endif
+                            @if ($deployment->status === 'success')
+                                @if ($deployment->id === $project->active_release_id)
+                                    <span class="badge badge-primary">aktif</span>
+                                @else
+                                    <form method="POST" action="{{ route('projects.rollback', [$project, $deployment]) }}" onsubmit="return confirm('Rollback ke deployment ini? Container akan dibuat ulang dari rilis tersebut.')">
+                                        @csrf
+                                        <button class="btn btn-xs btn-warning">Rollback</button>
+                                    </form>
+                                @endif
+                            @endif
                             <button class="btn btn-xs ml-auto" @click="open = !open; if(open && !text){ fetch('{{ route('projects.deployments.log', [$project, $deployment]) }}').then(r => r.text()).then(t => text = t) }">Log</button>
                         </div>
                         <template x-if="open">
@@ -160,6 +170,16 @@
                 @empty
                     <p class="text-sm text-gray-500">Belum ada deploy. Klik "Deploy Sekarang".</p>
                 @endforelse
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6" x-data="{ open: false, text: '' }">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-semibold">Log Aplikasi (laravel.log)</h3>
+                    <button class="btn btn-xs" @click="open = !open; if(open){ fetch('{{ route('projects.app-log', $project) }}').then(r => r.ok ? r.text() : '(log belum ada)').then(t => text = t) }">Tail 200 baris</button>
+                </div>
+                <template x-if="open">
+                    <pre class="bg-gray-900 text-gray-100 rounded p-3 text-xs overflow-auto max-h-80 whitespace-pre-wrap" x-text="text || 'Memuat…'"></pre>
+                </template>
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">

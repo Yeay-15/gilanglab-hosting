@@ -199,6 +199,16 @@ class DockerProxyClient
         }
     }
 
+    public function pullImage(string $image): void
+    {
+        [$name, $tag] = array_pad(explode(':', $image, 2), 2, 'latest');
+
+        $this->request('POST', '/images/create', null, [200], [
+            'fromImage' => $name,
+            'tag' => $tag,
+        ], 600);
+    }
+
     /**
      * Jalankan builder container sampai selesai, kembalikan exit code + log,
      * lalu hapus container (force). Dipakai composer/artisan/node (Stage 1G).
@@ -209,6 +219,14 @@ class DockerProxyClient
     public function runEphemeral(string $name, array $payload, int $tenantId): array
     {
         $this->assertSafeBuilderPayload($payload, $tenantId);
+
+        // Engine tidak otomatis pull saat create API: tarik dulu image builder
+        // eksternal (composer/node). Image tenant adalah image lokal (tidak
+        // dipublikasikan) — jangan pernah di-pull.
+        $image = (string) ($payload['Image'] ?? '');
+        if (! in_array($image, self::ALLOWED_IMAGES, true)) {
+            $this->pullImage($image);
+        }
 
         $response = $this->request('POST', '/containers/create', $payload, [201], ['name' => $name]);
         $id = (string) ($response['Id'] ?? throw new DockerProxyException('Response create builder tanpa Id.'));
@@ -266,10 +284,12 @@ class DockerProxyClient
                 'Container' => $containerIdOrName,
             ], [200, 201]);
         } catch (DockerProxyException $e) {
-            // Docker engine membalas 403 (bukan 409) untuk "already exists in
-            // network" — terbukti di produksi sesi #38; Podman compat 409.
+            // Docker engine: 403 "already exists in network" (podman compat:
+            // 403 "is already connected to network" juga terbukti sesi #40;
+            // versi lain 409). Ketiganya = sudah terhubung (idempotent).
             $alreadyConnected = $e->statusCode === 409
-                || ($e->statusCode === 403 && str_contains($e->responseBody, 'already exists in network'));
+                || ($e->statusCode === 403 && (str_contains($e->responseBody, 'already exists in network')
+                    || str_contains($e->responseBody, 'already connected')));
 
             if (! $alreadyConnected) {
                 throw $e;

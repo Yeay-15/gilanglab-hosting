@@ -2,7 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Disk usage tenant tiap 15 menit (Fase 2D) — berat di HDD, jangan per request.
+Schedule::command('paas:track-disk-usage')->everyFifteenMinutes();

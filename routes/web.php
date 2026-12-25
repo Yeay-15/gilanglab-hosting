@@ -52,6 +52,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/projects/{project}/domains/{domain}', [ProjectDomainController::class, 'destroy'])->name('projects.domains.destroy');
     Route::get('/projects/{project}/stats', [ProjectController::class, 'stats'])->name('projects.stats');
     Route::get('/projects/{project}/deployments/{deployment}/log', [ProjectController::class, 'deploymentLog'])->name('projects.deployments.log');
+    Route::post('/projects/{project}/rollback/{deployment}', [ProjectController::class, 'rollback'])->name('projects.rollback');
+    Route::get('/projects/{project}/app-log', [ProjectController::class, 'appLog'])->name('projects.app-log');
     Route::post('/projects/{project}/restart', [ProjectController::class, 'restart'])->name('projects.restart');
     Route::post('/projects/{project}/stop', [ProjectController::class, 'stop'])->name('projects.stop');
     Route::post('/projects/{project}/start', [ProjectController::class, 'start'])->name('projects.start');

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Deployment;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\Caddy\CaddyRouteManager;
 use App\Services\Docker\DockerProxyClient;
 use App\Services\Docker\Exceptions\DockerProxyException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -159,6 +160,78 @@ class ProjectDashboardTest extends TestCase
                 ->assertNotFound();
         } finally {
             File::delete($logPath);
+        }
+    }
+
+    public function test_app_log_tails_last_lines_for_owner_only(): void
+    {
+        $root = storage_path('framework/testing/paas-applog-'.uniqid());
+        config(['paas.tenant_root' => $root]);
+        $logDir = $root.'/tenants/'.$this->project->id.'/shared/storage/logs';
+        File::ensureDirectoryExists($logDir);
+        $lines = [];
+        for ($i = 1; $i <= 250; $i++) {
+            $lines[] = "line-{$i}";
+        }
+        File::put($logDir.'/laravel.log', implode("\n", $lines)."\n");
+
+        try {
+            $resp = $this->actingAs($this->owner)
+                ->get(route('projects.app-log', $this->project))
+                ->assertOk();
+            $body = $resp->getContent();
+            $this->assertStringContainsString('line-250', $body);
+            $this->assertStringNotContainsString("line-1\n", $body);
+
+            $other = User::factory()->create();
+            $this->actingAs($other)
+                ->get(route('projects.app-log', $this->project))
+                ->assertForbidden();
+        } finally {
+            File::deleteDirectory($root);
+        }
+    }
+
+    public function test_rollback_endpoint_restores_target_release(): void
+    {
+        $root = storage_path('framework/testing/paas-rollback-'.uniqid());
+        config(['paas.tenant_root' => $root]);
+        $tenantDir = $root.'/tenants/'.$this->project->id;
+        $release = $tenantDir.'/releases/20260101000000';
+        File::ensureDirectoryExists($release.'/public');
+        File::put($release.'/public/index.php', '<?php echo "x";');
+        File::ensureDirectoryExists($tenantDir.'/shared');
+        symlink($release, $tenantDir.'/current');
+
+        $target = Deployment::create([
+            'project_id' => $this->project->id,
+            'triggered_by' => 'manual',
+            'status' => 'success',
+            'release_path' => $release,
+        ]);
+
+        $caddy = Mockery::mock(CaddyRouteManager::class);
+        $this->app->instance(CaddyRouteManager::class, $caddy);
+        $this->docker->shouldReceive('removeContainer')->once();
+        $this->docker->shouldReceive('createNetwork')->once()->andReturn('net1');
+        $this->docker->shouldReceive('buildTenantSpec')->once()->andReturn(['Image' => 'gilanglab/laravel-tenant:8.3']);
+        $this->docker->shouldReceive('createContainer')->once()->andReturn('cidR');
+        $this->docker->shouldReceive('startContainer')->once();
+        $caddy->shouldReceive('registerTenantRoute')->once();
+
+        try {
+            $this->actingAs($this->owner)
+                ->post(route('projects.rollback', [$this->project, $target]))
+                ->assertRedirect();
+
+            $this->assertSame($release, readlink($tenantDir.'/current'));
+            $this->assertDatabaseHas('deployments', [
+                'project_id' => $this->project->id,
+                'triggered_by' => 'rollback',
+                'status' => 'success',
+            ]);
+        } finally {
+            File::deleteDirectory($root);
         }
     }
 
