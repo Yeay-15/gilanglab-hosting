@@ -126,21 +126,58 @@ class GitDeployService
 
     private function cloneRepository(Project $project, string $releasePath, Deployment $deployment): void
     {
-        // Clone public https untuk Fase 1; nice/ionice melindungi HDD dari thrashing.
+        // Clone via Process array args (ADR-07); nice/ionice melindungi HDD.
+        // Repo private/SSH: deploy key ditulis ke file sementara 0600 dan
+        // DIHAPUS SEGERA setelah clone (Fase 2A, HANDOFF bag. 7).
         $this->log($deployment, 'git clone --depth 1 --branch '.$project->git_branch.' '.$project->git_repo_url);
 
-        $process = new Process([
-            'nice', '-n', '19', 'ionice', '-c3',
-            'git', 'clone', '--depth', '1', '--branch', $project->git_branch,
-            $project->git_repo_url, $releasePath,
-        ], $this->tenantRoot(), ['GIT_TERMINAL_PROMPT' => '0'], null, 300);
+        $needsSsh = $project->is_private_repo || str_starts_with($project->git_repo_url, 'git@');
+        $tempDir = null;
+        $env = ['GIT_TERMINAL_PROMPT' => '0'];
 
-        $process->run();
+        try {
+            if ($needsSsh) {
+                $privateKey = $project->deploy_key_private_encrypted; // cast mengembalikan plaintext
+                if (empty($privateKey)) {
+                    throw new \RuntimeException('Deploy key SSH belum dibuat untuk project private ini.');
+                }
 
-        $this->log($deployment, trim($process->getOutput().$process->getErrorOutput()));
+                $tempDir = sys_get_temp_dir().'/gilanglab-deploy-'.bin2hex(random_bytes(8));
+                mkdir($tempDir, 0700, true);
+                $keyFile = $tempDir.'/id_ed25519';
+                $knownHostsFile = $tempDir.'/known_hosts';
+                file_put_contents($keyFile, $privateKey);
+                chmod($keyFile, 0600);
+                file_put_contents($knownHostsFile, '');
 
-        if (! $process->isSuccessful()) {
-            throw new \RuntimeException('git clone gagal (exit '.$process->getExitCode().').');
+                $env['GIT_SSH_COMMAND'] = 'ssh -i '.$keyFile
+                    .' -o IdentitiesOnly=yes -o BatchMode=yes'
+                    .' -o StrictHostKeyChecking=accept-new'
+                    .' -o UserKnownHostsFile='.$knownHostsFile;
+            }
+
+            $process = new Process([
+                'nice', '-n', '19', 'ionice', '-c3',
+                'git', 'clone', '--depth', '1', '--branch', $project->git_branch,
+                $project->git_repo_url, $releasePath,
+            ], $this->tenantRoot(), $env, null, 300);
+
+            $process->run();
+
+            $this->log($deployment, trim($process->getOutput().$process->getErrorOutput()));
+
+            if (! $process->isSuccessful()) {
+                throw new \RuntimeException('git clone gagal (exit '.$process->getExitCode().').');
+            }
+        } finally {
+            if ($tempDir !== null && is_dir($tempDir)) {
+                foreach (glob($tempDir.'/*') ?: [] as $file) {
+                    if (is_file($file)) {
+                        unlink($file);
+                    }
+                }
+                rmdir($tempDir);
+            }
         }
     }
 

@@ -9,6 +9,7 @@ use App\Models\Deployment;
 use App\Models\Project;
 use App\Models\Subscription;
 use App\Services\Database\TenantDatabaseProvisioner;
+use App\Services\Deploy\DeployKeyGenerator;
 use App\Services\Docker\DockerProxyClient;
 use App\Services\Docker\Exceptions\DockerProxyException;
 use App\Services\Environment\TenantEnvFactory;
@@ -27,6 +28,7 @@ class ProjectController extends Controller
         private readonly TenantDatabaseProvisioner $provisioner,
         private readonly TenantEnvFactory $envFactory,
         private readonly DockerProxyClient $docker,
+        private readonly DeployKeyGenerator $deployKeys,
     ) {}
 
     public function index(Request $request): View
@@ -68,6 +70,14 @@ class ProjectController extends Controller
         $suffix = Str::lower(Str::random(4));
         $plainPassword = Str::random(24);
 
+        $isPrivate = str_starts_with($validated['git_repo_url'], 'git@')
+            || $request->boolean('is_private_repo');
+        // Deploy key dibuat di awal agar project private langsung punya
+        // pasangan kunci; kegagalan generate membatalkan pembuatan.
+        $keys = $isPrivate
+            ? $this->deployKeys->generate($validated['slug'].'@gilanglab')
+            : null;
+
         $project = Project::create([
             'user_id' => $request->user()->id,
             'subscription_id' => $subscription->id,
@@ -76,8 +86,9 @@ class ProjectController extends Controller
             'php_version' => $validated['php_version'],
             'git_repo_url' => $validated['git_repo_url'],
             'git_branch' => $validated['git_branch'],
-            'is_private_repo' => str_starts_with($validated['git_repo_url'], 'git@')
-                || $request->boolean('is_private_repo'),
+            'is_private_repo' => $isPrivate,
+            'deploy_key_public' => $keys['public'] ?? null,
+            'deploy_key_private_encrypted' => $keys['private'] ?? null,
             // Placeholder unik: nama final berbasis id baru bisa dibuat
             // setelah insert (kolom NOT NULL + unik).
             'container_name' => 'tenant_tmp_'.Str::random(12),
@@ -288,6 +299,30 @@ class ProjectController extends Controller
         }
 
         return round(($cpuDelta / $systemDelta) * $onlineCpus * 100, 2);
+    }
+
+    /**
+     * (Re)generate deploy key SSH. Public key ditampilkan untuk ditempel
+     * sebagai Deploy Key read-only di GitHub/GitLab; private key hanya
+     * tersimpan terenkripsi (cast) dan tidak pernah ditampilkan.
+     */
+    public function generateDeployKey(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $keys = $this->deployKeys->generate($project->slug.'@gilanglab');
+        } catch (Throwable $e) {
+            return back()->with('error', 'Gagal membuat deploy key: '.$e->getMessage());
+        }
+
+        $project->update([
+            'deploy_key_public' => $keys['public'],
+            'deploy_key_private_encrypted' => $keys['private'],
+            'is_private_repo' => true,
+        ]);
+
+        return back()->with('status', 'Deploy key baru dibuat. Tempel public key di bawah sebagai Deploy Key read-only pada repo Git kamu, lalu Deploy.');
     }
 
     public function destroy(Request $request, Project $project): RedirectResponse

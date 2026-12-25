@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Caddy\CaddyRouteManager;
+use App\Services\Deploy\DeployKeyGenerator;
 use App\Services\Deploy\GitDeployService;
 use App\Services\Docker\DockerProxyClient;
 use Database\Seeders\PlanSeeder;
@@ -216,6 +217,33 @@ class GitDeployServiceTest extends TestCase
         $this->assertSame('failed', $deployment->status);
         $this->assertSame($oldRelease, readlink($tenantDir.'/current'), 'current harus kembali ke rilis lama');
         $this->assertStringContainsString('Rollback', File::get($deployment->log_path));
+    }
+
+    public function test_private_project_deploy_removes_temp_ssh_key_after_clone(): void
+    {
+        $keys = app(DeployKeyGenerator::class)->generate('toko-uji@gilanglab');
+        $this->project->update([
+            'is_private_repo' => true,
+            'deploy_key_public' => $keys['public'],
+            'deploy_key_private_encrypted' => $keys['private'],
+        ]);
+
+        [$docker, $caddy, $service] = $this->serviceWithMocks();
+        $this->expectSuccessfulBuilders($docker);
+        $docker->shouldReceive('removeContainer')->once();
+        $docker->shouldReceive('createNetwork')->once()->andReturn('net1');
+        $docker->shouldReceive('buildTenantSpec')->once()->andReturn(['Image' => 'gilanglab/laravel-tenant:8.3']);
+        $docker->shouldReceive('createContainer')->once()->andReturn('cid1');
+        $docker->shouldReceive('startContainer')->once();
+        $caddy->shouldReceive('registerTenantRoute')->once();
+        Http::fake(['caddy:8088/*' => Http::response('ok', 200)]);
+
+        $before = glob(sys_get_temp_dir().'/gilanglab-deploy-*') ?: [];
+        $deployment = $service->deploy($this->project->fresh());
+        $after = glob(sys_get_temp_dir().'/gilanglab-deploy-*') ?: [];
+
+        $this->assertSame('success', $deployment->status);
+        $this->assertSame(count($before), count($after), 'File deploy key sementara harus dihapus setelah clone.');
     }
 
     public function test_job_dispatch_sync_runs_service_once(): void

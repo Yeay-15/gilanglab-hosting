@@ -53,6 +53,20 @@
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <h3 class="font-semibold mb-1">Deploy Key SSH (repo private)</h3>
+                <p class="text-xs text-gray-400 mb-3">Tempel public key ini sebagai <strong>Deploy Key read-only</strong> di GitHub/GitLab repo kamu. Private key tersimpan terenkripsi dan hanya dipakai sesaat saat clone.</p>
+                @if ($project->deploy_key_public)
+                    <textarea readonly rows="3" class="textarea textarea-bordered w-full font-mono text-xs" onclick="this.select()">{{ $project->deploy_key_public }}</textarea>
+                @else
+                    <p class="text-sm text-gray-500 mb-3">Belum ada deploy key.</p>
+                @endif
+                <form method="POST" action="{{ route('projects.deploy-key', $project) }}" class="mt-3" onsubmit="return confirm('{{ $project->deploy_key_public ? 'Deploy key lama akan diganti. Public key lama tidak lagi bisa dipakai untuk clone setelah ini. Lanjutkan?' : 'Buat deploy key baru?' }}')">
+                    @csrf
+                    <button class="btn btn-sm">{{ $project->deploy_key_public ? 'Generate Ulang' : 'Buat Deploy Key' }}</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold mb-3">Pengaturan</h3>
                 <form method="POST" action="{{ route('projects.update', $project) }}" class="flex flex-wrap gap-3 items-end">
                     @csrf @method('PATCH')
