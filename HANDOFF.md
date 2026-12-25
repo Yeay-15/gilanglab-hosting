@@ -6,7 +6,7 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-26 (sesi #40, Fase 2 selesai) |
+| **Tanggal update terakhir** | 2026-12-26 (sesi #41, navigasi panel) |
 | **Fase aktif** | Fase 0 selesai kecuali keputusan target RAM: hardening, zram, stack infra, firewall tenant (termasuk dua kali reboot) **dan image tenant (0c) terpasang dan teruji di VivoBook/Docker** (2026-12-23: `test-image.sh` 13 lulus/0 gagal untuk `:8.3` dan `:8.4`, termasuk asersi limit/memswap/pids/tmpfs). Fase 1a fondasi domain selesai sesi #25; Stage 1B selesai sesi #26; Stage 1C selesai sesi #27; Stage 1D selesai sesi #28; Stage 1E selesai sesi #29; Stage 1F selesai sesi #30; Stage 1G (pipeline deploy) selesai sesi #31 — **terbukti live di LOQ**: deploy fixture Laravel dari git lokal sampai HTTP 200 lewat Caddy, termasuk migrasi ke DB tenant sungguhan. Stage 1H selesai sesi #32; Stage 1I selesai sesi #33–35 termasuk **uji reboot lulus** (semua service naik sendiri; panel + katiber 200; firewall tetap memblokir). **Fase 1 selesai.** Fase 2A deploy key (#36), 2B webhook (#38), 2C custom domain (#39), 2D Node fallback+rollback+disk cron (#40) selesai — **Fase 2 selesai.** Berikutnya Fase 3 (backup R2, file manager, payment, monitoring). |
 | **Status keseluruhan** | **Fase 2 SELESAI.** Portal produksi live + scheduler disk-tracking, suite **101 lulus**, semua commit ter-push ke `origin/main`. Dua smoke fixture pemilik masih terbuka: repo GitHub private sungguhan (deploy key+webhook) dan domain sungguhan (TXT+CNAME) — keduanya butuh tindakan di UI GitHub/Cloudflare oleh pemilik; seluruh jalur terbukti via smoke manual & test. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
