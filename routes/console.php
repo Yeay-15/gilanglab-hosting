@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Disk usage tenant tiap 15 menit (Fase 2D) — berat di HDD, jangan per request.
 Schedule::command('paas:track-disk-usage')->everyFifteenMinutes();
+
+// Backup harian 03:00 WIB (Fase 3A).
+Schedule::command('paas:backup-daily')->dailyAt('03:00')->timezone('Asia/Jakarta');

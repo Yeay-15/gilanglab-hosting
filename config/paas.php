@@ -24,6 +24,23 @@ return [
     // agar bisa menjangkau tenant_{id}_app:8080 (Stage 1F).
     'caddy_container_name' => env('PAAS_CADDY_CONTAINER', 'paas_caddy'),
 
+    // Cloudflare R2 (S3-compatible) untuk backup harian (Fase 3A).
+    // Kosong = fallback lokal ke {tenant_root}/backups saja.
+    'r2' => [
+        'account_id' => env('R2_ACCOUNT_ID', ''),
+        'access_key_id' => env('R2_ACCESS_KEY_ID', ''),
+        'secret_access_key' => env('R2_SECRET_ACCESS_KEY', ''),
+        'bucket' => env('R2_BUCKET', 'gilanglab-backups'),
+    ],
+
+    'backup_retention_days' => (int) env('PAAS_BACKUP_RETENTION_DAYS', 14),
+
+    // Notifikasi Telegram (opsional; kosong = hanya log).
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN', ''),
+        'chat_id' => env('TELEGRAM_CHAT_ID', ''),
+    ],
+
     // Base URL HTTP Caddy untuk health check deploy (Stage 1G): portal tidak
     // berada di network tenant, jadi probe dilakukan lewat Caddy + Host header.
     'caddy_http_url' => env('PAAS_CADDY_HTTP_URL', 'http://caddy:8088'),

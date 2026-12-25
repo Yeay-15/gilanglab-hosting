@@ -12,7 +12,7 @@ FROM docker.io/serversideup/php:8.3-fpm-nginx
 
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git openssh-client \
+    && apt-get install -y --no-install-recommends git openssh-client mariadb-client \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-serversideup-set-id www-data 1000:1000 \
     && docker-php-serversideup-set-file-permissions --owner 1000:1000 --service nginx

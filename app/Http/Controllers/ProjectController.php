@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Jobs\DeployProjectJob;
+use App\Jobs\RunBackupJob;
 use App\Models\Deployment;
 use App\Models\Project;
 use App\Models\Subscription;
@@ -372,6 +373,15 @@ class ProjectController extends Controller
         $tail = implode('', array_slice($lines, -200));
 
         return response($tail, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    public function backup(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        RunBackupJob::dispatch($project->id)->onQueue('backups');
+
+        return back()->with('status', 'Backup database antre (queue backups).');
     }
 
     public function destroy(Request $request, Project $project): RedirectResponse

@@ -46,10 +46,16 @@
                     <h3 class="font-semibold">Deploy</h3>
                     <p class="text-sm text-gray-500">Clone ulang repo, build, dan restart container tenant.</p>
                 </div>
-                <form method="POST" action="{{ route('projects.deploy', $project) }}">
-                    @csrf
-                    <button class="btn btn-primary">Deploy Sekarang</button>
-                </form>
+                <div class="flex gap-2">
+                    <form method="POST" action="{{ route('projects.backup', $project) }}">
+                        @csrf
+                        <button class="btn">Backup DB</button>
+                    </form>
+                    <form method="POST" action="{{ route('projects.deploy', $project) }}">
+                        @csrf
+                        <button class="btn btn-primary">Deploy Sekarang</button>
+                    </form>
+                </div>
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">

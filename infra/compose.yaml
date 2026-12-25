@@ -160,8 +160,8 @@ services:
     image: gilanglab/portal:8.3
     container_name: paas_worker
     restart: unless-stopped
-    # Worker queue deploys serial (concurrency=1 = satu proses).
-    entrypoint: ["php", "artisan", "queue:work", "--queue=deploys", "--sleep=3", "--tries=1", "--timeout=600"]
+    # Worker queue deploys+backups serial (concurrency=1 = satu proses).
+    entrypoint: ["php", "artisan", "queue:work", "--queue=deploys,backups", "--sleep=3", "--tries=1", "--timeout=600"]
     environment: *app-env
     volumes:
       - ${PAAS_TENANT_ROOT:-/srv/paas}:/srv/paas
