@@ -281,7 +281,7 @@ class DockerProxyClient
         try {
             $this->request('POST', '/networks/'.urlencode($networkIdOrName).'/disconnect', [
                 'Container' => $containerIdOrName,
-            ], [204, 404]);
+            ], [200, 204, 404]);
         } catch (DockerProxyException $e) {
             if (! str_contains($e->responseBody, 'not connected to network')) {
                 throw $e;
@@ -343,7 +343,10 @@ class DockerProxyClient
 
     public function waitContainer(string $id): int
     {
-        $response = $this->request('POST', '/containers/'.urlencode($id).'/wait', null, [200]);
+        // Builder container (composer/artisan di HDD) bisa berjalan jauh
+        // lebih lama dari timeout HTTP default 30 dtk — terbukti di smoke
+        // deploy produksi (sesi #34). Izinkan sampai 660 dtk (> job timeout).
+        $response = $this->request('POST', '/containers/'.urlencode($id).'/wait', null, [200], [], 660);
 
         return (int) ($response['StatusCode'] ?? -1);
     }
@@ -411,11 +414,11 @@ class DockerProxyClient
      * @param  array<string,mixed>  $query
      * @return array<string,mixed>
      */
-    private function request(string $method, string $path, ?array $body = null, array $okStatuses = [200, 201, 204], array $query = []): array
+    private function request(string $method, string $path, ?array $body = null, array $okStatuses = [200, 201, 204], array $query = [], int $timeoutSeconds = 30): array
     {
         $http = Http::baseUrl($this->baseUrl)
             ->acceptJson()
-            ->timeout(30);
+            ->timeout($timeoutSeconds);
 
         /** @var Response $response */
         $response = $body === null
