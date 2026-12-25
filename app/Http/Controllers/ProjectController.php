@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Jobs\DeployProjectJob;
+use App\Models\Deployment;
 use App\Models\Project;
 use App\Models\Subscription;
 use App\Services\Database\TenantDatabaseProvisioner;
+use App\Services\Docker\DockerProxyClient;
+use App\Services\Docker\Exceptions\DockerProxyException;
 use App\Services\Environment\TenantEnvFactory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -21,6 +26,7 @@ class ProjectController extends Controller
     public function __construct(
         private readonly TenantDatabaseProvisioner $provisioner,
         private readonly TenantEnvFactory $envFactory,
+        private readonly DockerProxyClient $docker,
     ) {}
 
     public function index(Request $request): View
@@ -124,8 +130,9 @@ class ProjectController extends Controller
         $project->load('domains', 'user');
 
         $envText = $this->envFactory->render($project->env_encrypted ?? []);
+        $deployments = $project->deployments()->take(10)->get();
 
-        return view('projects.show', compact('project', 'envText'));
+        return view('projects.show', compact('project', 'envText', 'deployments'));
     }
 
     public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
@@ -162,6 +169,125 @@ class ProjectController extends Controller
             ->onQueue('deploys');
 
         return back()->with('status', 'Deploy antre (queue deploys). Status akan berubah saat worker memproses.');
+    }
+
+    /**
+     * Status container + statistik RAM/CPU untuk polling dashboard (Stage 1H).
+     * Container tidak ada / tidak jalan dikembalikan sebagai running=false
+     * (200) agar UI polling tidak spam error.
+     */
+    public function stats(Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $inspect = $this->docker->inspectContainer($project->container_name);
+        } catch (DockerProxyException) {
+            return response()->json(['running' => false, 'health' => 'missing']);
+        }
+
+        $state = $inspect['State'] ?? [];
+        $running = (bool) ($state['Running'] ?? false);
+
+        if (! $running) {
+            return response()->json([
+                'running' => false,
+                'health' => $state['Health']['Status'] ?? 'stopped',
+            ]);
+        }
+
+        try {
+            $stats = $this->docker->containerStats($project->container_name);
+        } catch (DockerProxyException) {
+            return response()->json(['running' => true, 'health' => $state['Health']['Status'] ?? 'running']);
+        }
+
+        return response()->json([
+            'running' => true,
+            'health' => $state['Health']['Status'] ?? 'running',
+            'memory_used_bytes' => (int) ($stats['memory_stats']['usage'] ?? 0),
+            'memory_limit_bytes' => (int) ($stats['memory_stats']['limit'] ?? 0),
+            'disk_used_mb' => $project->disk_used_mb,
+            'cpu_percent' => $this->cpuPercent($stats),
+        ]);
+    }
+
+    public function deploymentLog(Request $request, Project $project, Deployment $deployment): Response
+    {
+        $this->authorizeAccess($request, $project);
+        abort_unless($deployment->project_id === $project->id, 404);
+        abort_unless($deployment->log_path && is_file($deployment->log_path), 404);
+
+        $content = (string) file_get_contents($deployment->log_path);
+
+        // Kirim maks. 512 KB terakhir agar polling/log viewer tetap ringan.
+        if (strlen($content) > 512 * 1024) {
+            $content = substr($content, -512 * 1024);
+            $newline = strpos($content, "\n");
+            if ($newline !== false) {
+                $content = substr($content, $newline + 1);
+            }
+        }
+
+        return response($content, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    public function restart(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $this->docker->restartContainer($project->container_name);
+            $project->update(['status' => 'running']);
+
+            return back()->with('status', 'Container direstart.');
+        } catch (DockerProxyException $e) {
+            return back()->with('error', 'Restart gagal: '.$e->getMessage());
+        }
+    }
+
+    public function stop(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $this->docker->stopContainer($project->container_name);
+            $project->update(['status' => 'stopped']);
+
+            return back()->with('status', 'Container distop.');
+        } catch (DockerProxyException $e) {
+            return back()->with('error', 'Stop gagal: '.$e->getMessage());
+        }
+    }
+
+    public function start(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $this->docker->startContainer($project->container_name);
+            $project->update(['status' => 'running']);
+
+            return back()->with('status', 'Container dijalankan.');
+        } catch (DockerProxyException $e) {
+            return back()->with('error', 'Start gagal (container belum ada? Deploy dulu): '.$e->getMessage());
+        }
+    }
+
+    private function cpuPercent(array $stats): float
+    {
+        $cpu = $stats['cpu_stats'] ?? [];
+        $pre = $stats['precpu_stats'] ?? [];
+
+        $cpuDelta = (int) ($cpu['cpu_usage']['total_usage'] ?? 0) - (int) ($pre['cpu_usage']['total_usage'] ?? 0);
+        $systemDelta = (int) ($cpu['system_cpu_usage'] ?? 0) - (int) ($pre['system_cpu_usage'] ?? 0);
+        $onlineCpus = (int) ($cpu['online_cpus'] ?? 1);
+
+        if ($systemDelta <= 0 || $onlineCpus < 1) {
+            return 0.0;
+        }
+
+        return round(($cpuDelta / $systemDelta) * $onlineCpus * 100, 2);
     }
 
     public function destroy(Request $request, Project $project): RedirectResponse

@@ -162,6 +162,7 @@ class GitDeployServiceTest extends TestCase
         $this->assertTrue(is_link($tenantDir.'/current'));
         $this->assertDirectoryExists($tenantDir.'/current/public');
         $this->assertDirectoryExists($tenantDir.'/shared/storage/framework/views');
+        $this->assertFileExists($tenantDir.'/current/.env', 'Placeholder .env harus ada sebagai mountpoint bind');
         $this->assertStringContainsString('DB_DATABASE=tenant_'.$this->project->id.'_abcd', File::get($tenantDir.'/shared/.env'));
         $this->assertStringContainsString('Deploy sukses', File::get($deployment->log_path));
 

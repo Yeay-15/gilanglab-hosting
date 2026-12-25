@@ -179,6 +179,17 @@ class GitDeployService
             }
         }
 
+        // Placeholder mountpoint: bind file .env ke dalam bind ro
+        // /var/www/html gagal di crun bila target tidak ada di release
+        // (terbukti di siklus manual sesi #32). File kosong ini tertutup
+        // mount shared/.env saat container jalan.
+        if (! file_exists($releasePath.'/.env')) {
+            file_put_contents($releasePath.'/.env', '');
+        }
+        if (! is_dir($releasePath.'/storage')) {
+            mkdir($releasePath.'/storage', 0755, true);
+        }
+
         // .env bersama ditulis ulang setiap deploy dari env_encrypted;
         // kunci terkunci selalu ditegakkan dari data project (defense in depth).
         $envFile = $this->sharedPath($project, '.env');

@@ -17,6 +17,28 @@
                     <summary class="cursor-pointer text-gray-500">Password database</summary>
                     <code class="select-all">{{ $project->db_password_encrypted }}</code>
                 </details>
+                <p><strong>Disk terpakai:</strong> {{ $project->disk_used_mb }} MB <span class="text-gray-400">(diperbarui berkala)</span></p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6"
+                 x-data="{ stats: null, mb(b){ return b ? (b/1048576).toFixed(1) : '0' },
+                           async poll(){ try { this.stats = await (await fetch('{{ route('projects.stats', $project) }}', {headers:{'Accept':'application/json'}})).json(); } catch(e){} } }"
+                 x-init="poll(); setInterval(() => poll(), 3000)">
+                <h3 class="font-semibold mb-2">Container</h3>
+                <template x-if="stats === null"><p class="text-sm text-gray-400">Memuat status…</p></template>
+                <template x-if="stats !== null">
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                        <span class="badge" :class="stats.running ? 'badge-success' : 'badge-ghost'" x-text="stats.running ? 'running' : 'tidak jalan'"></span>
+                        <span x-show="stats.health" x-text="'health: ' + stats.health"></span>
+                        <span x-show="stats.running" x-text="'RAM: ' + mb(stats.memory_used_bytes) + ' / ' + mb(stats.memory_limit_bytes) + ' MB'"></span>
+                        <span x-show="stats.running" x-text="'CPU: ' + (stats.cpu_percent ?? 0) + '%'"></span>
+                    </div>
+                </template>
+                <div class="flex gap-2 mt-3">
+                    <form method="POST" action="{{ route('projects.start', $project) }}">@csrf<button class="btn btn-sm btn-success">Start</button></form>
+                    <form method="POST" action="{{ route('projects.restart', $project) }}">@csrf<button class="btn btn-sm">Restart</button></form>
+                    <form method="POST" action="{{ route('projects.stop', $project) }}">@csrf<button class="btn btn-sm btn-warning">Stop</button></form>
+                </div>
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 flex items-center justify-between">
@@ -48,6 +70,26 @@
                     <textarea name="env" rows="14" class="textarea textarea-bordered w-full font-mono text-xs">{{ old('env', $envText) }}</textarea>
                     <div class="mt-3"><x-primary-button>Simpan Environment</x-primary-button></div>
                 </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <h3 class="font-semibold mb-3">Riwayat Deploy</h3>
+                @forelse ($deployments as $deployment)
+                    <div class="border-b last:border-0 py-3" x-data="{ open: false, text: '' }">
+                        <div class="flex flex-wrap items-center gap-3 text-sm">
+                            <span class="font-medium">{{ $deployment->created_at?->format('d M Y H:i') }}</span>
+                            <span class="badge {{ $deployment->status === 'success' ? 'badge-success' : ($deployment->status === 'failed' ? 'badge-error' : 'badge-warning') }}">{{ $deployment->status }}</span>
+                            <span class="text-gray-400">{{ $deployment->triggered_by }}</span>
+                            @if ($deployment->commit_sha)<code class="text-xs text-gray-400">{{ substr($deployment->commit_sha, 0, 8) }}</code>@endif
+                            <button class="btn btn-xs ml-auto" @click="open = !open; if(open && !text){ fetch('{{ route('projects.deployments.log', [$project, $deployment]) }}').then(r => r.text()).then(t => text = t) }">Log</button>
+                        </div>
+                        <template x-if="open">
+                            <pre class="mt-2 bg-gray-900 text-gray-100 rounded p-3 text-xs overflow-auto max-h-80 whitespace-pre-wrap" x-text="text || 'Memuat log…'"></pre>
+                        </template>
+                    </div>
+                @empty
+                    <p class="text-sm text-gray-500">Belum ada deploy. Klik "Deploy Sekarang".</p>
+                @endforelse
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">

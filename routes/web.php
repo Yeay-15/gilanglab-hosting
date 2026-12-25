@@ -40,6 +40,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
     Route::patch('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
     Route::post('/projects/{project}/deploy', [ProjectController::class, 'deploy'])->name('projects.deploy');
+    Route::get('/projects/{project}/stats', [ProjectController::class, 'stats'])->name('projects.stats');
+    Route::get('/projects/{project}/deployments/{deployment}/log', [ProjectController::class, 'deploymentLog'])->name('projects.deployments.log');
+    Route::post('/projects/{project}/restart', [ProjectController::class, 'restart'])->name('projects.restart');
+    Route::post('/projects/{project}/stop', [ProjectController::class, 'stop'])->name('projects.stop');
+    Route::post('/projects/{project}/start', [ProjectController::class, 'start'])->name('projects.start');
     Route::put('/projects/{project}/env', [ProjectController::class, 'updateEnv'])->name('projects.env.update');
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
 
