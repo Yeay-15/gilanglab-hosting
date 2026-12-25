@@ -6,11 +6,15 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\Webhook\GithubWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::post('/webhooks/github/{project:slug}', GithubWebhookController::class)
+    ->name('webhooks.github');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -41,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
     Route::post('/projects/{project}/deploy', [ProjectController::class, 'deploy'])->name('projects.deploy');
     Route::post('/projects/{project}/deploy-key', [ProjectController::class, 'generateDeployKey'])->name('projects.deploy-key');
+    Route::post('/projects/{project}/webhook-secret', [ProjectController::class, 'rotateWebhookSecret'])->name('projects.webhook-secret');
     Route::get('/projects/{project}/stats', [ProjectController::class, 'stats'])->name('projects.stats');
     Route::get('/projects/{project}/deployments/{deployment}/log', [ProjectController::class, 'deploymentLog'])->name('projects.deployments.log');
     Route::post('/projects/{project}/restart', [ProjectController::class, 'restart'])->name('projects.restart');

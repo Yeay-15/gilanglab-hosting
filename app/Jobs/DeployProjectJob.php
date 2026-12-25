@@ -22,7 +22,10 @@ class DeployProjectJob implements ShouldQueue
 
     public int $timeout = 600;
 
-    public function __construct(public readonly int $projectId) {}
+    public function __construct(
+        public readonly int $projectId,
+        public readonly string $triggeredBy = 'manual',
+    ) {}
 
     public function handle(GitDeployService $service): void
     {
@@ -39,7 +42,7 @@ class DeployProjectJob implements ShouldQueue
         }
 
         try {
-            $service->deploy($project);
+            $service->deploy($project, $this->triggeredBy);
         } finally {
             $lock->release();
         }

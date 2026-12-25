@@ -89,6 +89,7 @@ class ProjectController extends Controller
             'is_private_repo' => $isPrivate,
             'deploy_key_public' => $keys['public'] ?? null,
             'deploy_key_private_encrypted' => $keys['private'] ?? null,
+            'webhook_secret_encrypted' => Str::random(40),
             // Placeholder unik: nama final berbasis id baru bisa dibuat
             // setelah insert (kolom NOT NULL + unik).
             'container_name' => 'tenant_tmp_'.Str::random(12),
@@ -323,6 +324,19 @@ class ProjectController extends Controller
         ]);
 
         return back()->with('status', 'Deploy key baru dibuat. Tempel public key di bawah sebagai Deploy Key read-only pada repo Git kamu, lalu Deploy.');
+    }
+
+    /**
+     * (Re)generate webhook secret GitHub (Fase 2B). Secret lama langsung
+     * tidak berlaku — webhook di GitHub harus diupdate setelah rotate.
+     */
+    public function rotateWebhookSecret(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        $project->update(['webhook_secret_encrypted' => Str::random(40)]);
+
+        return back()->with('status', 'Webhook secret baru dibuat. Update secret di pengaturan webhook GitHub repo kamu.');
     }
 
     public function destroy(Request $request, Project $project): RedirectResponse

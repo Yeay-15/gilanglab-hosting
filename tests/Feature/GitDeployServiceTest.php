@@ -250,7 +250,7 @@ class GitDeployServiceTest extends TestCase
     {
         $service = Mockery::mock(GitDeployService::class);
         $service->shouldReceive('deploy')->once()
-            ->with(Mockery::on(fn (Project $p) => $p->id === $this->project->id));
+            ->with(Mockery::on(fn (Project $p) => $p->id === $this->project->id), 'manual');
         $this->app->instance(GitDeployService::class, $service);
 
         dispatch_sync(new DeployProjectJob($this->project->id));

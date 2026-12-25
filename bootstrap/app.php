@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Portal & tenant berjalan di belakang Caddy + cloudflared:
         // X-Forwarded-* dari proxy privat harus dipercaya (PRD bag. 5).
         $middleware->trustProxies(at: '*');
+
+        // Webhook GitHub diverifikasi HMAC, bukan session/CSRF (Fase 2B).
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

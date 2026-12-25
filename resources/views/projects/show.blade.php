@@ -67,6 +67,23 @@
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <h3 class="font-semibold mb-1">Webhook GitHub (auto-deploy)</h3>
+                <p class="text-xs text-gray-400 mb-3">Di GitHub repo: Settings → Webhooks → Add webhook. Payload URL di bawah, Content type <code>application/json</code>, Secret dari sini. Setiap push ke branch <code>{{ $project->git_branch }}</code> memicu deploy.</p>
+                <x-input-label value="Payload URL" />
+                <input readonly class="input input-bordered w-full font-mono text-xs mt-1" value="{{ url('/webhooks/github/'.$project->slug) }}" onclick="this.select()" />
+                <x-input-label value="Secret" class="mt-3" />
+                @if ($project->webhook_secret_encrypted)
+                    <textarea readonly rows="2" class="textarea textarea-bordered w-full font-mono text-xs mt-1" onclick="this.select()">{{ $project->webhook_secret_encrypted }}</textarea>
+                @else
+                    <p class="text-sm text-gray-500 mt-1">Belum ada secret.</p>
+                @endif
+                <form method="POST" action="{{ route('projects.webhook-secret', $project) }}" class="mt-3" onsubmit="return confirm('Secret lama langsung tidak berlaku. GitHub webhook harus diupdate dengan secret baru. Lanjutkan?')">
+                    @csrf
+                    <button class="btn btn-sm">{{ $project->webhook_secret_encrypted ? 'Rotate Secret' : 'Buat Secret' }}</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold mb-3">Pengaturan</h3>
                 <form method="POST" action="{{ route('projects.update', $project) }}" class="flex flex-wrap gap-3 items-end">
                     @csrf @method('PATCH')

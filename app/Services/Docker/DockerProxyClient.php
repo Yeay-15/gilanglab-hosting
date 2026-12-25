@@ -266,7 +266,12 @@ class DockerProxyClient
                 'Container' => $containerIdOrName,
             ], [200, 201]);
         } catch (DockerProxyException $e) {
-            if ($e->statusCode !== 409) {
+            // Docker engine membalas 403 (bukan 409) untuk "already exists in
+            // network" — terbukti di produksi sesi #38; Podman compat 409.
+            $alreadyConnected = $e->statusCode === 409
+                || ($e->statusCode === 403 && str_contains($e->responseBody, 'already exists in network'));
+
+            if (! $alreadyConnected) {
                 throw $e;
             }
         }

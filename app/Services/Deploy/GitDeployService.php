@@ -28,10 +28,10 @@ class GitDeployService
         private readonly TenantEnvFactory $envFactory,
     ) {}
 
-    public function deploy(Project $project): Deployment
+    public function deploy(Project $project, string $triggeredBy = 'manual'): Deployment
     {
         $deployment = $project->deployments()->create([
-            'triggered_by' => 'manual',
+            'triggered_by' => $triggeredBy,
             'status' => 'queued',
         ]);
 

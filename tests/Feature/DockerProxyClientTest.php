@@ -178,6 +178,16 @@ class DockerProxyClientTest extends TestCase
             && $request['Container'] === 'paas_caddy');
     }
 
+    public function test_connect_treats_docker_403_already_exists_as_success(): void
+    {
+        Http::fake([
+            'docker_socket_proxy:2375/*' => Http::response(['message' => 'endpoint with name paas_caddy already exists in network tenant_7_net'], 403),
+        ]);
+
+        $this->client->connectContainerToNetwork('tenant_7_net', 'paas_caddy');
+        $this->addToAssertionCount(1); // Docker 403 already-exists = sukses idempotent
+    }
+
     public function test_disconnect_container_from_network(): void
     {
         Http::fake([
