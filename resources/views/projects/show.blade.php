@@ -67,6 +67,45 @@
             </div>
 
             <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <h3 class="font-semibold mb-3">Domain</h3>
+                <div class="space-y-2 text-sm mb-4">
+                    @foreach ($project->domains as $domain)
+                        <div class="flex flex-wrap items-center gap-3 border-b last:border-0 pb-2">
+                            <span class="font-medium">{{ $domain->domain }}</span>
+                            <span class="badge {{ $domain->status === 'active' ? 'badge-success' : 'badge-warning' }}">{{ $domain->status }}</span>
+                            <span class="text-xs text-gray-400">{{ $domain->type }}</span>
+                            @if ($domain->type === 'custom')
+                                <span class="ml-auto flex gap-2">
+                                    @if ($domain->status !== 'active')
+                                        <form method="POST" action="{{ route('projects.domains.verify', [$project, $domain]) }}">@csrf<button class="btn btn-xs">Verifikasi DNS</button></form>
+                                    @endif
+                                    <form method="POST" action="{{ route('projects.domains.destroy', [$project, $domain]) }}" onsubmit="return confirm('Hapus domain ini? Route-nya akan dicabut.')">
+                                        @csrf @method('DELETE')
+                                        <button class="btn btn-xs btn-error">Hapus</button>
+                                    </form>
+                                </span>
+                                @if ($domain->status !== 'active')
+                                    <p class="w-full text-xs text-gray-400">
+                                        Tambahkan TXT record di DNS domain kamu:
+                                        <code>_gilanglab-verify.{{ $domain->domain }}</code> = <code>{{ $domain->verification_token }}</code>
+                                        (lalu CNAME <code>{{ $domain->domain }}</code> ke <code>cname.gilanglab.web.id</code> — lihat panduan setelah verifikasi aktif).
+                                    </p>
+                                @endif
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+                <form method="POST" action="{{ route('projects.domains.store', $project) }}" class="flex gap-2 items-end">
+                    @csrf
+                    <div class="flex-1">
+                        <x-input-label for="domain" value="Custom domain baru" />
+                        <x-text-input id="domain" name="domain" class="block mt-1 w-full" placeholder="tokokamu.com" required />
+                    </div>
+                    <button class="btn btn-primary btn-sm">Tambah Domain</button>
+                </form>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold mb-1">Webhook GitHub (auto-deploy)</h3>
                 <p class="text-xs text-gray-400 mb-3">Di GitHub repo: Settings → Webhooks → Add webhook. Payload URL di bawah, Content type <code>application/json</code>, Secret dari sini. Setiap push ke branch <code>{{ $project->git_branch }}</code> memicu deploy.</p>
                 <x-input-label value="Payload URL" />

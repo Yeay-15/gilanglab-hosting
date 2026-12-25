@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionContro
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectDomainController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\Webhook\GithubWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects/{project}/deploy', [ProjectController::class, 'deploy'])->name('projects.deploy');
     Route::post('/projects/{project}/deploy-key', [ProjectController::class, 'generateDeployKey'])->name('projects.deploy-key');
     Route::post('/projects/{project}/webhook-secret', [ProjectController::class, 'rotateWebhookSecret'])->name('projects.webhook-secret');
+    Route::post('/projects/{project}/domains', [ProjectDomainController::class, 'store'])->name('projects.domains.store');
+    Route::post('/projects/{project}/domains/{domain}/verify', [ProjectDomainController::class, 'verify'])->name('projects.domains.verify');
+    Route::delete('/projects/{project}/domains/{domain}', [ProjectDomainController::class, 'destroy'])->name('projects.domains.destroy');
     Route::get('/projects/{project}/stats', [ProjectController::class, 'stats'])->name('projects.stats');
     Route::get('/projects/{project}/deployments/{deployment}/log', [ProjectController::class, 'deploymentLog'])->name('projects.deployments.log');
     Route::post('/projects/{project}/restart', [ProjectController::class, 'restart'])->name('projects.restart');

@@ -127,7 +127,7 @@ class CaddyRouteManager
         return $hosts;
     }
 
-    private function attachCaddyToTenantNetwork(Project $project): void
+    public function attachCaddyToTenantNetwork(Project $project): void
     {
         $this->docker->connectContainerToNetwork(
             $project->network_name,

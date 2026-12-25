@@ -7,6 +7,7 @@ use App\Jobs\DeployProjectJob;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Webhook GitHub (PRD bag. 6.4, Fase 2B):
@@ -24,7 +25,7 @@ class GithubWebhookController extends Controller
 
         if (empty($secret) || ! $this->validSignature($request, $secret)) {
             // Diagnostik tanpa membocorkan secret: cukup panjang + hash isi.
-            \Illuminate\Support\Facades\Log::warning('Webhook signature invalid', [
+            Log::warning('Webhook signature invalid', [
                 'project' => $project->slug,
                 'content_len' => strlen($request->getContent()),
                 'content_sha256' => hash('sha256', $request->getContent()),
