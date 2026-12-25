@@ -22,6 +22,7 @@ RUN apt-get update \
 # datang dari environment compose. Dependencies production-only.
 COPY . /var/www/html
 RUN cd /var/www/html \
+    && rm -f public/hot \
     && composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction \
     && mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache \
     && chown -R www-data:www-data /var/www/html
