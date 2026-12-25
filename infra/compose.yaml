@@ -97,6 +97,95 @@ services:
       retries: 3
       start_period: 60s
 
+  portal:
+    # Image dibangun di LOQ lalu di-load (JANGAN build di VivoBook — HDD server).
+    image: gilanglab/portal:8.3
+    container_name: paas_portal
+    restart: unless-stopped
+    environment: &app-env
+      APP_NAME: GilangLabHosting
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://panel.gilanglab.web.id
+      APP_KEY: ${APP_KEY:?isi APP_KEY di infra/.env (php artisan key:generate)}
+      LOG_CHANNEL: stack
+      DB_CONNECTION: mysql
+      DB_HOST: paas_shared_db
+      DB_PORT: "3306"
+      DB_DATABASE: paas_system
+      DB_USERNAME: paas_portal
+      DB_PASSWORD: ${PAAS_PORTAL_DB_PASSWORD:?isi PAAS_PORTAL_DB_PASSWORD di infra/.env}
+      DB_PROVISIONER_USERNAME: paas_provisioner
+      DB_PROVISIONER_PASSWORD: ${PAAS_PROVISIONER_PASSWORD:?isi PAAS_PROVISIONER_PASSWORD di infra/.env}
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      PAAS_DOCKER_API_URL: http://docker_socket_proxy:2375
+      PAAS_CADDY_ADMIN_URL: http://caddy:2019
+      PAAS_CADDY_HTTP_URL: http://caddy:8088
+      PAAS_CADDY_CONTAINER: paas_caddy
+      PAAS_TENANT_ROOT: /srv/paas
+      PAAS_RAM_BUDGET_MB: ${PAAS_RAM_BUDGET_MB:-2200}
+      PHP_FPM_PM_CONTROL: ondemand
+      PHP_FPM_PM_MAX_CHILDREN: "4"
+      PHP_MEMORY_LIMIT: 128M
+    volumes:
+      - ${PAAS_TENANT_ROOT:-/srv/paas}:/srv/paas
+    networks:
+      - paas_ctrl
+      - paas_docker_net
+      - paas_db_net
+    depends_on:
+      paas_shared_db:
+        condition: service_healthy
+      docker_socket_proxy:
+        condition: service_started
+      caddy:
+        condition: service_started
+    mem_limit: 160m
+    memswap_limit: 160m
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /run:rw,exec,nosuid,nodev,mode=1777
+    healthcheck:
+      # Image tidak punya wget; pakai PHP bawaan.
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/up') === false ? 1 : 0);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    image: gilanglab/portal:8.3
+    container_name: paas_worker
+    restart: unless-stopped
+    # Worker queue deploys serial (concurrency=1 = satu proses).
+    entrypoint: ["php", "artisan", "queue:work", "--queue=deploys", "--sleep=3", "--tries=1", "--timeout=600"]
+    environment: *app-env
+    volumes:
+      - ${PAAS_TENANT_ROOT:-/srv/paas}:/srv/paas
+    networks:
+      - paas_ctrl
+      - paas_docker_net
+      - paas_db_net
+    depends_on:
+      paas_shared_db:
+        condition: service_healthy
+      docker_socket_proxy:
+        condition: service_started
+      caddy:
+        condition: service_started
+    mem_limit: 160m
+    memswap_limit: 160m
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /run:rw,exec,nosuid,nodev,mode=1777
+    healthcheck:
+      # Worker tidak menyajikan HTTP; matikan healthcheck warisan image.
+      test: ["NONE"]
+
 networks:
   paas_ctrl:            # Caddy <-> portal (Admin API :2019). Tidak internal: Caddy mempublikasikan :8088.
     name: paas_ctrl

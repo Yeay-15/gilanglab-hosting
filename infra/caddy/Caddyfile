@@ -18,7 +18,13 @@
 		respond "ok" 200
 	}
 
-	# Route panel/tenant ditambahkan lewat Admin API oleh paas_portal (Fase 1).
+	# Panel portal (Stage 1I). Route tenant/subdomain dinamis ditambahkan
+	# lewat Admin API oleh paas_portal (CaddyRouteManager) di depan catch-all.
+	@panel host panel.gilanglab.web.id
+	handle @panel {
+		reverse_proxy paas_portal:8080
+	}
+
 	handle {
 		respond "GilangLab Hosting: route belum dikonfigurasi" 404
 	}

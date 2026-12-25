@@ -17,7 +17,17 @@ RUN apt-get update \
     && docker-php-serversideup-set-id www-data 1000:1000 \
     && docker-php-serversideup-set-file-permissions --owner 1000:1000 --service nginx
 
-ENV AUTORUN_ENABLED=false
+# Kode portal di-COPY ke image (keputusan Stage 1I) — JANGAN bind mount repo
+# ke /srv/paas di produksi. .env tidak ikut (.dockerignore); kredensial
+# datang dari environment compose. Dependencies production-only.
+COPY . /var/www/html
+RUN cd /var/www/html \
+    && composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction \
+    && mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html
+
+ENV AUTORUN_ENABLED=false \
+    S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES=1
 
 WORKDIR /var/www/html
 USER www-data
