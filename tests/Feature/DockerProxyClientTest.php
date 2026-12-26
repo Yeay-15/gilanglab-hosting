@@ -221,6 +221,36 @@ class DockerProxyClientTest extends TestCase
         $this->addToAssertionCount(1); // tidak throw = sukses
     }
 
+    public function test_start_long_running_pulls_creates_and_starts(): void
+    {
+        $calls = [];
+        Http::fake(function (Request $request) use (&$calls) {
+            $calls[] = $request->method().' '.$request->url();
+            if (str_contains($request->url(), '/images/create')) {
+                return Http::response([], 200);
+            }
+            if (str_contains($request->url(), '/containers/create')) {
+                return Http::response(['Id' => 'fb1'], 201);
+            }
+
+            return Http::response([], 204);
+        });
+
+        $id = $this->client->startLongRunning('files_7', [
+            'Image' => 'filebrowser/filebrowser:latest',
+            'Cmd' => ['--root', '/srv', '--noauth'],
+            'HostConfig' => [
+                'Memory' => 128 * 1024 * 1024,
+                'Binds' => ['/srv/paas/tenants/7/shared/storage/app:/srv:rw'],
+            ],
+        ], 7);
+
+        $this->assertSame('fb1', $id);
+        $this->assertStringContainsString('fromImage=filebrowser%2Ffilebrowser', $calls[0]);
+        $this->assertStringContainsString('/containers/create?name=files_7', $calls[1]);
+        $this->assertStringContainsString('/containers/fb1/start', $calls[2]);
+    }
+
     public function test_proxy_error_throws_docker_proxy_exception(): void
     {
         Http::fake([

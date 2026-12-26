@@ -83,6 +83,18 @@ class R2BackupService
     }
 
     /**
+     * Dump DB tenant ke file gzip sementara untuk diunduh (export manual Fase 3B).
+     * Pemanggil bertanggung jawab menghapus file hasil (download()->deleteFileAfterSend).
+     */
+    public function exportToTemp(Project $project): string
+    {
+        $path = $this->tempPath('gilanglab-export-'.$project->id.'-'.now()->format('YmdHis').'.sql.gz');
+        $this->dumpToGzip($project, $path);
+
+        return $path;
+    }
+
+    /**
      * Unduh objek backup ke file temp lokal (untuk restore/uji pulih).
      * Pemanggil bertanggung jawab menghapus file hasil.
      */

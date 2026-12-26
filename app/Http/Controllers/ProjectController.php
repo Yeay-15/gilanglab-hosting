@@ -9,12 +9,14 @@ use App\Jobs\RunBackupJob;
 use App\Models\Deployment;
 use App\Models\Project;
 use App\Models\Subscription;
+use App\Services\Backup\R2BackupService;
 use App\Services\Database\TenantDatabaseProvisioner;
 use App\Services\Deploy\DeployKeyGenerator;
 use App\Services\Deploy\GitDeployService;
 use App\Services\Docker\DockerProxyClient;
 use App\Services\Docker\Exceptions\DockerProxyException;
 use App\Services\Environment\TenantEnvFactory;
+use App\Services\FileManager\FileManagerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +34,8 @@ class ProjectController extends Controller
         private readonly DockerProxyClient $docker,
         private readonly DeployKeyGenerator $deployKeys,
         private readonly GitDeployService $deployer,
+        private readonly FileManagerService $fileManager,
+        private readonly R2BackupService $backups,
     ) {}
 
     public function index(Request $request): View
@@ -384,9 +388,62 @@ class ProjectController extends Controller
         return back()->with('status', 'Backup database antre (queue backups).');
     }
 
+    /**
+     * Buka file manager on-demand (Fase 3B): pastikan container jalan
+     * lalu redirect ke host fm-{slug}. Otentikasi panel cukup sebagai
+     * gerbang — filebrowser jalan --noauth hanya di network tenant
+     * yang hanya bisa dicapai lewat route Caddy ini.
+     */
+    public function fileManager(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $host = $this->fileManager->ensureRunning($project);
+        } catch (Throwable $e) {
+            return back()->with('error', 'File manager gagal dibuka: '.$e->getMessage());
+        }
+
+        return redirect()->away('https://'.$host);
+    }
+
+    public function stopFileManager(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorizeAccess($request, $project);
+        $this->fileManager->stop($project);
+
+        return back()->with('status', 'File manager dimatikan.');
+    }
+
+    /**
+     * Export dump DB langsung sebagai unduhan (Fase 3B).
+     */
+    public function exportDb(Request $request, Project $project): mixed
+    {
+        $this->authorizeAccess($request, $project);
+
+        try {
+            $path = $this->backups->exportToTemp($project);
+        } catch (Throwable $e) {
+            return back()->with('error', 'Export DB gagal: '.$e->getMessage());
+        }
+
+        $filename = $project->slug.'-'.now()->format('YmdHis').'.sql.gz';
+
+        return response()->download($path, $filename)->deleteFileAfterSend(true);
+    }
+
     public function destroy(Request $request, Project $project): RedirectResponse
     {
         $this->authorizeAccess($request, $project);
+
+        try {
+            $this->fileManager->stop($project);
+        } catch (Throwable $e) {
+            Log::error('Stop file manager saat hapus project gagal', [
+                'project_id' => $project->id, 'error' => $e->getMessage(),
+            ]);
+        }
 
         try {
             $this->provisioner->drop($project);

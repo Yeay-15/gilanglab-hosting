@@ -46,7 +46,16 @@
                     <h3 class="font-semibold">Deploy</h3>
                     <p class="text-sm text-gray-500">Clone ulang repo, build, dan restart container tenant.</p>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('projects.filemanager', $project) }}" class="btn">File Manager</a>
+                    <form method="POST" action="{{ route('projects.filemanager.stop', $project) }}">
+                        @csrf
+                        <button class="btn btn-ghost">Matikan File Manager</button>
+                    </form>
+                    <form method="POST" action="{{ route('projects.export-db', $project) }}">
+                        @csrf
+                        <button class="btn">Export DB</button>
+                    </form>
                     <form method="POST" action="{{ route('projects.backup', $project) }}">
                         @csrf
                         <button class="btn">Backup DB</button>

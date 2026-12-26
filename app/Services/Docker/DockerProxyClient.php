@@ -33,6 +33,7 @@ class DockerProxyClient
         'gilanglab/laravel-tenant:8.3',
         'gilanglab/laravel-tenant:8.4',
         'node:22-alpine',
+        'filebrowser/filebrowser:latest',
     ];
 
     public function __construct(
@@ -193,10 +194,33 @@ class DockerProxyClient
                 throw new InvalidArgumentException('Bind builder di luar allowlist tenant: '.$bind);
             }
 
-            if (! in_array($target, ['/app', '/var/www/html', '/var/www/html/.env', '/var/www/html/storage'], true)) {
+            if (! in_array($target, ['/app', '/var/www/html', '/var/www/html/.env', '/var/www/html/storage', '/srv'], true)) {
                 throw new InvalidArgumentException('Target bind builder tidak diizinkan: '.$bind);
             }
         }
+    }
+
+    /**
+     * Buat + start container long-running non-tenant (filebrowser Fase 3B).
+     * Validasi builder yang sama dipakai; pull image eksternal seperti ephemeral.
+     *
+     * @param  array<string,mixed>  $payload
+     */
+    public function startLongRunning(string $name, array $payload, int $tenantId): string
+    {
+        $this->assertSafeBuilderPayload($payload, $tenantId);
+
+        $image = (string) ($payload['Image'] ?? '');
+        if (! in_array($image, self::ALLOWED_IMAGES, true)) {
+            $this->pullImage($image);
+        }
+
+        $response = $this->request('POST', '/containers/create', $payload, [201], ['name' => $name]);
+        $id = (string) ($response['Id'] ?? throw new DockerProxyException('Response create container tanpa Id.'));
+
+        $this->startContainer($id);
+
+        return $id;
     }
 
     public function pullImage(string $image): void

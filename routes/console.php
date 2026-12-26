@@ -13,3 +13,6 @@ Schedule::command('paas:track-disk-usage')->everyFifteenMinutes();
 
 // Backup harian 03:00 WIB (Fase 3A).
 Schedule::command('paas:backup-daily')->dailyAt('03:00')->timezone('Asia/Jakarta');
+
+// File manager on-demand dimatikan setelah idle 15 menit (Fase 3B).
+Schedule::command('paas:cleanup-filemanagers')->everyFiveMinutes();

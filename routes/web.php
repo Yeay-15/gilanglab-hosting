@@ -46,6 +46,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
     Route::post('/projects/{project}/deploy', [ProjectController::class, 'deploy'])->name('projects.deploy');
     Route::post('/projects/{project}/backup', [ProjectController::class, 'backup'])->name('projects.backup');
+    Route::get('/projects/{project}/filemanager', [ProjectController::class, 'fileManager'])->name('projects.filemanager');
+    Route::post('/projects/{project}/filemanager/stop', [ProjectController::class, 'stopFileManager'])->name('projects.filemanager.stop');
+    Route::post('/projects/{project}/export-db', [ProjectController::class, 'exportDb'])->name('projects.export-db');
     Route::post('/projects/{project}/deploy-key', [ProjectController::class, 'generateDeployKey'])->name('projects.deploy-key');
     Route::post('/projects/{project}/webhook-secret', [ProjectController::class, 'rotateWebhookSecret'])->name('projects.webhook-secret');
     Route::post('/projects/{project}/domains', [ProjectDomainController::class, 'store'])->name('projects.domains.store');
