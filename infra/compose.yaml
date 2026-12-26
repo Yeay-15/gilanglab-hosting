@@ -33,7 +33,8 @@ services:
       start_period: 10s
 
   docker_socket_proxy:
-    image: docker.io/tecnativa/docker-socket-proxy:latest   # pin ke versi/digest setelah lulus uji
+    # Dipin ke digest yang teruji di VivoBook (sesi #49) — jangan pakai latest.
+    image: docker.io/tecnativa/docker-socket-proxy@sha256:2cfd6b651b35e7721f16a1c7920e2892ba1d24f534c66395881e3777b6335774
     container_name: paas_docker_proxy
     restart: unless-stopped
     environment:

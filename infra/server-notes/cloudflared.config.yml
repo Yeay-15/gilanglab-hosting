@@ -1,0 +1,15 @@
+# /etc/cloudflared/config.yml di server produksi (sesi #49).
+# File kredensial ~/.cloudflared/<tunnel-id>.json JANGAN masuk repo.
+tunnel: fb9bd288-abb4-4f37-86fa-c029db6286ab
+credentials-file: /home/hadikosyah/.cloudflared/fb9bd288-abb4-4f37-86fa-c029db6286ab.json
+
+ingress:
+  - hostname: katiberlsmacut.my.id
+    service: http://localhost:8081
+  - hostname: ai.gilanglab.web.id
+    service: http://localhost:3000
+  - hostname: panel.gilanglab.web.id
+    service: http://localhost:8088
+  - hostname: "*.gilanglab.web.id"
+    service: http://localhost:8088
+  - service: http_status:404

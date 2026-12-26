@@ -1,0 +1,23 @@
+# Salinan apa adanya dari server (izin baca sesi #49) — JANGAN menaruh file
+# cadangan di folder bind mount ini (.:/var/www/html).
+services:
+  app:
+    build: .
+    image: katiber-app:custom
+    container_name: katiber_app
+    restart: unless-stopped
+    mem_limit: 384m
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - .:/var/www/html
+    environment:
+      - PHP_OPCACHE_ENABLE=1
+    networks:
+      - default
+      - katiber_db_net
+
+networks:
+  katiber_db_net:
+    external: true
+    name: katiber-web_default

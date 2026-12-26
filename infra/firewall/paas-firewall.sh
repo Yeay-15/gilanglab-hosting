@@ -41,7 +41,18 @@ down() {
   done
 }
 
+warn_bridge_nf() {
+  # Tanpa br_netfilter/sysctl=1, lalu lintas intra-bridge tidak melewati
+  # iptables: isolasi antar-peserta paas_db_net tidak berlaku (sesi #49).
+  local v
+  v="$(sysctl -n net.bridge.bridge-nf-call-iptables 2>/dev/null || true)"
+  if [ "$v" != "1" ]; then
+    echo "PERINGATAN: net.bridge.bridge-nf-call-iptables='${v:-tidak ada}' (bukan 1) — isolasi intra-bridge TIDAK aktif. Muat br_netfilter (modules-load.d) dan set sysctl=1." >&2
+  fi
+}
+
 up() {
+  warn_bridge_nf
   ipt -nL DOCKER-USER >/dev/null 2>&1 || { echo "DOCKER-USER tidak ada: Docker belum berjalan?" >&2; exit 1; }
 
   ipt -N "$FWD" 2>/dev/null || ipt -F "$FWD"

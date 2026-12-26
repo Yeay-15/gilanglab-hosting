@@ -11,6 +11,12 @@ B=paas_test_b
 IMG=docker.io/library/alpine:3.20
 pass=0; fail=0
 
+# Tanpa ini rule intra-bridge (tenant<->tenant via paas_db_net) tidak berlaku.
+BRIDGE_NF="$(sysctl -n net.bridge.bridge-nf-call-iptables 2>/dev/null || true)"
+if [ "$BRIDGE_NF" != "1" ]; then
+  echo "PERINGATAN: net.bridge.bridge-nf-call-iptables='${BRIDGE_NF:-tidak ada}' (bukan 1) — uji tenant<->tenant via paas_db_net akan GAGAL." >&2
+fi
+
 cleanup() { docker rm -f "$A" "$B" >/dev/null 2>&1; docker network rm "$NET_T" >/dev/null 2>&1; }
 trap cleanup EXIT
 cleanup
