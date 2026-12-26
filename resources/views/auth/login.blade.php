@@ -27,7 +27,7 @@
 
         <div class="flex items-center justify-between">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-light-primary shadow-sm focus:ring-light-primary" name="remember">
+                <input id="remember_me" type="checkbox" class="gl-checkbox" name="remember">
                 <span class="ms-2 text-sm text-light-on-surface-variant">{{ __('Ingat saya') }}</span>
             </label>
             @if (Route::has('password.request'))

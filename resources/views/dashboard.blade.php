@@ -13,13 +13,13 @@
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @php
                     $menuCards = [
-                        ['route' => 'projects.index', 'icon' => 'deployed_code', 'tint' => 'bg-brand-purple/10 text-brand-purple', 'title' => 'Projects Saya', 'desc' => 'Deploy, log, .env, domain, dan file manager per project.'],
-                        ['route' => 'plans.index', 'icon' => 'sell', 'title' => 'Lihat Plan', 'desc' => 'Bandingkan Starter, Standard, dan Pro — lalu checkout via Midtrans.', 'tint' => 'bg-brand-blue/10 text-light-secondary'],
-                        ['route' => 'subscriptions.index', 'icon' => 'receipt_long', 'title' => 'Langganan Saya', 'desc' => 'Status langganan aktif, pending, dan masa berlakunya.', 'tint' => 'bg-brand-tosca/10 text-success'],
-                        ['route' => 'docs', 'icon' => 'menu_book', 'title' => 'Dokumentasi', 'desc' => 'Panduan deploy key, webhook, .env, dan custom domain.', 'tint' => 'bg-brand-amber/15 text-warning'],
+                        ['route' => 'projects.index', 'icon' => 'deployed_code', 'tint' => 'bg-brand-purple/10 text-brand-purple dark:bg-brand-purple/20 dark:text-brand-purple', 'title' => 'Projects Saya', 'desc' => 'Deploy, log, .env, domain, dan file manager per project.'],
+                        ['route' => 'plans.index', 'icon' => 'sell', 'title' => 'Lihat Plan', 'desc' => 'Bandingkan Starter, Standard, dan Pro — lalu checkout via Midtrans.', 'tint' => 'bg-brand-blue/10 text-light-secondary dark:bg-brand-blue/20 dark:text-brand-blue'],
+                        ['route' => 'subscriptions.index', 'icon' => 'receipt_long', 'title' => 'Langganan Saya', 'desc' => 'Status langganan aktif, pending, dan masa berlakunya.', 'tint' => 'bg-brand-tosca/10 text-success dark:bg-brand-tosca/20 dark:text-brand-tosca'],
+                        ['route' => 'docs', 'icon' => 'menu_book', 'title' => 'Dokumentasi', 'desc' => 'Panduan deploy key, webhook, .env, dan custom domain.', 'tint' => 'bg-brand-amber/15 text-warning dark:bg-brand-amber/20 dark:text-brand-amber'],
                     ];
                     if (Auth::user()->isAdmin()) {
-                        $menuCards[] = ['route' => 'admin.monitoring', 'icon' => 'monitoring', 'title' => 'Monitoring', 'desc' => 'Status semua container, RAM/CPU server, disk, dan audit log.', 'tint' => 'bg-brand-pink/10 text-brand-pink'];
+                        $menuCards[] = ['route' => 'admin.monitoring', 'icon' => 'monitoring', 'title' => 'Monitoring', 'desc' => 'Status semua container, RAM/CPU server, disk, dan audit log.', 'tint' => 'bg-brand-pink/10 text-brand-pink dark:bg-brand-pink/20 dark:text-brand-pink'];
                         $menuCards[] = ['route' => 'admin.dashboard', 'icon' => 'admin_panel_settings', 'title' => 'Panel Admin', 'desc' => 'Kelola plan, approve langganan, dan pantau slot RAM.', 'tint' => 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary'];
                     }
                 @endphp
@@ -33,7 +33,7 @@
                             <span class="block font-semibold">{{ $card['title'] }}</span>
                             <span class="mt-0.5 block text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ $card['desc'] }}</span>
                         </span>
-                        <span class="material-symbols-outlined shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-light-primary" aria-hidden="true">chevron_right</span>
+                        <span class="material-symbols-outlined shrink-0 text-light-outline transition group-hover:translate-x-0.5 group-hover:text-light-primary dark:text-dark-on-surface-variant dark:group-hover:text-dark-primary" aria-hidden="true">chevron_right</span>
                     </a>
                 @endforeach
             </div>

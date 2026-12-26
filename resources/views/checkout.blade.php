@@ -48,7 +48,7 @@
                             Lanjutkan ke Pembayaran
                         </button>
                     </form>
-                    <p class="mt-3 text-center text-xs text-slate-400">Kamu akan diarahkan ke halaman pembayaran Midtrans yang aman. Langganan aktif otomatis setelah pembayaran terkonfirmasi.</p>
+                    <p class="mt-3 text-center text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Kamu akan diarahkan ke halaman pembayaran Midtrans yang aman. Langganan aktif otomatis setelah pembayaran terkonfirmasi.</p>
                 </div>
             </div>
         </div>

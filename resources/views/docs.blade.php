@@ -11,7 +11,7 @@
 <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="{{ url('/') }}" class="shrink-0">
-            <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-11 w-auto">
+            <x-brand-logo class="h-11 w-auto" />
         </a>
         <nav class="flex items-center gap-2">
             @include('components.theme-toggle')

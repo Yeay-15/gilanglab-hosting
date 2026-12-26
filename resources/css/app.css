@@ -28,10 +28,13 @@
     --color-light-on-secondary: #222222;
     --color-light-secondary-container: #EEF0FC;
     --color-light-on-secondary-container: #17203A;
-    --color-light-tertiary: #12B5C9;
-    --color-light-tertiary-container: #E0F7FA;
     --color-light-error: #BA1A1A;
+    --color-light-on-error: #FFFFFF;
     --color-light-error-container: #FFDAD6;
+    --color-light-on-error-container: #93000A;
+    --color-light-tertiary: #12B5C9;
+    --color-light-on-tertiary: #3B3B3B;
+    --color-light-tertiary-container: #E0F7FA;
 
     --color-light-background: #FFFFFF;
     --color-light-on-background: #17203A;
@@ -57,6 +60,10 @@
     --color-dark-tertiary: #12D6A8;
     --color-dark-tertiary-container: #17203A;
     --color-dark-on-tertiary-container: #12D6A8;
+    --color-dark-error: #FFB4AB;
+    --color-dark-on-error: #690005;
+    --color-dark-error-container: #93000A;
+    --color-dark-on-error-container: #FFDAD6;
     --color-dark-background: #11172B;
     --color-dark-on-background: #F1F3FA;
     --color-dark-surface: #11172B;
@@ -67,7 +74,9 @@
     --color-dark-on-surface: #F1F3FA;
     --color-dark-surface-variant: #1B2440;
     --color-dark-on-surface-variant: #CBD5E1;
+    --color-dark-outline: #64748B;
     --color-dark-outline-variant: #2C395E;
+    --color-dark-surface-container-highest: #2C395E;
 
     --color-success: #047857;
     --color-success-container: #D1FAE5;
@@ -84,6 +93,21 @@
 /* Gradient brand khas Stitch (dipakai sebagai aksen atas kartu/widget). */
 .brand-gradient {
     background: linear-gradient(45deg, #7C5CFF, #1FA2FF, #12D6A8);
+}
+
+/* Komponen bersama agar semua kartu & kontrol form konsisten di kedua tema (sesi #57). */
+@layer components {
+    .gl-card {
+        @apply rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm dark:border-dark-outline-variant dark:bg-dark-surface-container;
+    }
+
+    .gl-input {
+        @apply w-full rounded-xl border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface shadow-sm transition placeholder:text-light-outline/70 focus:border-light-primary focus:ring-2 focus:ring-light-primary/25 dark:border-dark-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface dark:placeholder:text-dark-on-surface-variant/60 dark:focus:border-dark-primary dark:focus:ring-dark-primary/30 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .gl-checkbox {
+        @apply rounded border-light-outline-variant text-light-primary shadow-sm focus:ring-light-primary dark:border-dark-outline-variant dark:bg-dark-surface-container-low dark:focus:ring-dark-primary;
+    }
 }
 
 .material-symbols-outlined {

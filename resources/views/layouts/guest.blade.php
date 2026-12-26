@@ -15,11 +15,11 @@
             {{-- Top bar --}}
             <header class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <a href="{{ url('/') }}" class="shrink-0">
-                    <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-10 w-auto">
+                    <x-brand-logo class="h-10 w-auto" />
                 </a>
                 <nav class="flex items-center gap-5 text-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <a href="{{ route('docs') }}" class="hover:text-light-primary">Panduan</a>
-                    <a href="{{ url('/#faq') }}" class="hover:text-light-primary">FAQ</a>
+                    <a href="{{ route('docs') }}" class="hover:text-light-primary dark:hover:text-dark-primary">Panduan</a>
+                    <a href="{{ url('/#faq') }}" class="hover:text-light-primary dark:hover:text-dark-primary">FAQ</a>
                     @include('components.theme-toggle')
                 </nav>
             </header>
@@ -27,7 +27,7 @@
             {{-- Split: branding kiri · form kanan (gaya referensi PFseries, warna tema GilangLab) --}}
             <main class="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8">
                 <section class="hidden lg:block">
-                    <img src="{{ asset('images/logo-main.png') }}" alt="" class="w-full max-w-md">
+                    <x-brand-logo variant="main" alt="" class="w-full max-w-md" />
                     <h1 class="mt-6 text-4xl font-extrabold leading-tight">
                         Deploy Laravel kamu,<br>
                         <span class="text-light-primary dark:text-dark-primary">tanpa ribet urus server.</span>
@@ -37,10 +37,10 @@
                         lengkap dengan MariaDB, HTTPS subdomain gratis, dan dashboard .env, log, dan domain.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
-                        <span class="rounded-full bg-light-primary/10 px-3 py-1 text-light-primary dark:text-dark-primary">Auto-deploy webhook</span>
-                        <span class="rounded-full bg-brand-blue/10 px-3 py-1 text-light-secondary">PHP 8.3 / 8.4</span>
-                        <span class="rounded-full bg-brand-tosca/10 px-3 py-1 text-success">Rollback 1-klik</span>
-                        <span class="rounded-full bg-brand-amber/15 px-3 py-1 text-warning">Backup R2</span>
+                        <span class="rounded-full bg-light-primary/10 dark:bg-brand-purple/20 px-3 py-1 text-light-primary dark:text-dark-primary">Auto-deploy webhook</span>
+                        <span class="rounded-full bg-brand-blue/10 px-3 py-1 text-light-secondary dark:bg-brand-blue/20 dark:text-brand-blue">PHP 8.3 / 8.4</span>
+                        <span class="rounded-full bg-brand-tosca/10 px-3 py-1 text-success dark:bg-brand-tosca/20 dark:text-brand-tosca">Rollback 1-klik</span>
+                        <span class="rounded-full bg-brand-amber/15 px-3 py-1 text-warning dark:bg-brand-amber/20 dark:text-brand-amber">Backup R2</span>
                     </div>
                     <a href="{{ route('docs') }}" class="mt-8 flex max-w-md items-center gap-4 rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-4 shadow-sm transition hover:border-light-primary/50">
                         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary">
@@ -56,7 +56,7 @@
 
                 <section class="w-full">
                     <div class="lg:hidden mb-6 text-center">
-                        <img src="{{ asset('images/logo-main.png') }}" alt="GilangLab Hosting" class="mx-auto w-full max-w-[240px]">
+                        <x-brand-logo variant="main" class="mx-auto w-full max-w-[240px]" />
                     </div>
                     <div class="mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container shadow-md">
                         <div class="brand-gradient h-1.5 w-full"></div>
