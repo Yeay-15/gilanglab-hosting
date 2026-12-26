@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Payment\MidtransService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SubscriptionController extends Controller
 {
+    public function __construct(private readonly MidtransService $midtrans) {}
+
     public function index(Request $request): View
     {
         $subscriptions = $request->user()->subscriptions()
@@ -37,11 +40,24 @@ class SubscriptionController extends Controller
             return back()->with('error', 'Kamu masih punya langganan pending/aktif. Selesaikan atau tunggu berakhir dulu.');
         }
 
-        Subscription::create([
+        $subscription = Subscription::create([
             'user_id' => $request->user()->id,
             'plan_id' => $plan->id,
             'status' => 'pending',
         ]);
+
+        // Bila Midtrans terkonfigurasi: langsung ke halaman bayar Snap.
+        // Aktivasi terjadi lewat webhook bertanda tangan, bukan redirect ini.
+        // Tanpa konfigurasi: alur manual lama (admin approve) tetap berlaku.
+        if ($this->midtrans->configured()) {
+            try {
+                $snap = $this->midtrans->createSnapTransaction($subscription);
+
+                return redirect()->away($snap['redirect_url']);
+            } catch (\Throwable $e) {
+                return back()->with('error', 'Gagal membuat transaksi pembayaran: '.$e->getMessage());
+            }
+        }
 
         return redirect()->route('subscriptions.index')
             ->with('status', 'Permintaan langganan plan '.$plan->name.' dikirim. Menunggu aktivasi admin.');

@@ -8,6 +8,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDomainController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\Webhook\GithubWebhookController;
+use App\Http\Controllers\Webhook\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -16,6 +17,9 @@ Route::get('/', function () {
 
 Route::post('/webhooks/github/{project:slug}', GithubWebhookController::class)
     ->name('webhooks.github');
+
+Route::post('/webhooks/midtrans/notification', MidtransWebhookController::class)
+    ->name('webhooks.midtrans');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

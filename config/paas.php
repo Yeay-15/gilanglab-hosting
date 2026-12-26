@@ -35,6 +35,14 @@ return [
 
     'backup_retention_days' => (int) env('PAAS_BACKUP_RETENTION_DAYS', 14),
 
+    // Midtrans Snap (Fase 3C). Kosong = checkout manual lama (admin approve).
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY', ''),
+        'client_key' => env('MIDTRANS_CLIENT_KEY', ''),
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID', ''),
+        'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     // Notifikasi Telegram (opsional; kosong = hanya log).
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN', ''),

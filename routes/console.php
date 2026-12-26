@@ -16,3 +16,6 @@ Schedule::command('paas:backup-daily')->dailyAt('03:00')->timezone('Asia/Jakarta
 
 // File manager on-demand dimatikan setelah idle 15 menit (Fase 3B).
 Schedule::command('paas:cleanup-filemanagers')->everyFiveMinutes();
+
+// Auto-suspend langganan kedaluwarsa + halaman Suspended (Fase 3C).
+Schedule::command('paas:suspend-expired-subscriptions')->dailyAt('01:00')->timezone('Asia/Jakarta');

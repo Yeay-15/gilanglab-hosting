@@ -4,11 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Subscription;
+use App\Services\Caddy\CaddyRouteManager;
+use App\Services\Docker\DockerProxyClient;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class SubscriptionController extends Controller
 {
+    public function __construct(
+        private readonly DockerProxyClient $docker,
+        private readonly CaddyRouteManager $caddy,
+    ) {}
+
     public function index(): View
     {
         $subscriptions = Subscription::with(['user', 'plan'])
@@ -54,6 +62,34 @@ class SubscriptionController extends Controller
             'expires_at' => $base->copy()->addMonth(),
         ]);
 
+        $this->restoreSuspendedProjects($subscription);
+
         return back()->with('status', 'Masa aktif diperpanjang 1 bulan.');
+    }
+
+    /**
+     * Subscription yang diaktifkan kembali (extend/manual) menghidupkan
+     * lagi project-nya: container start + route tenant & custom domain aktif.
+     */
+    private function restoreSuspendedProjects(Subscription $subscription): void
+    {
+        foreach ($subscription->projects()->where('status', 'suspended')->with('domains')->get() as $project) {
+            try {
+                $this->docker->startContainer($project->container_name);
+            } catch (\Throwable $e) {
+                Log::warning('Start container saat unsuspend gagal', ['project' => $project->slug, 'error' => $e->getMessage()]);
+            }
+
+            try {
+                $this->caddy->registerTenantRoute($project);
+                foreach ($project->domains->where('type', 'custom')->where('status', 'active') as $domain) {
+                    $this->caddy->registerCustomDomainRoute($domain->domain, $project->container_name.':8080');
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Restore route saat unsuspend gagal', ['project' => $project->slug, 'error' => $e->getMessage()]);
+            }
+
+            $project->update(['status' => 'running']);
+        }
     }
 }

@@ -50,8 +50,13 @@ class CaddyRouteManager
 
     public function registerSuspendedRoute(Project $project): void
     {
+        $this->registerSuspendedHost($this->subdomainHost($project));
+    }
+
+    public function registerSuspendedHost(string $host): void
+    {
         $this->upsertHostRoute(
-            $this->subdomainHost($project),
+            $host,
             [[
                 'handler' => 'static_response',
                 'status_code' => 503,
