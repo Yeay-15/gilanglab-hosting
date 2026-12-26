@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\PlanController;
@@ -30,6 +31,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', fn () => view('admin.dashboard'))->name('dashboard');
+        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
+        Route::get('/monitoring/data', [MonitoringController::class, 'data'])->name('monitoring.data');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
         Route::patch('/plans/{plan}', [AdminPlanController::class, 'toggleActive'])->name('plans.toggle');
         Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');

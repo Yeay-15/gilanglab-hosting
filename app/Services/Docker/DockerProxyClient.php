@@ -375,6 +375,14 @@ class DockerProxyClient
     }
 
     /**
+     * @return list<array<string,mixed>>
+     */
+    public function listContainers(bool $all = true): array
+    {
+        return $this->request('GET', '/containers/json', null, [200], ['all' => $all ? '1' : '0']);
+    }
+
+    /**
      * @return array<string,mixed>
      */
     public function inspectContainer(string $id): array

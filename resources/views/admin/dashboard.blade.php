@@ -11,6 +11,7 @@
                 <div class="p-6 text-gray-900 dark:text-gray-100 space-x-2">
                     <a href="{{ route('admin.plans.index') }}" class="btn btn-primary btn-sm">{{ __('Kelola Plan') }}</a>
                     <a href="{{ route('admin.subscriptions.index') }}" class="btn btn-sm">{{ __('Langganan & Slot RAM') }}</a>
+                    <a href="{{ route('admin.monitoring') }}" class="btn btn-sm btn-outline">{{ __('Monitoring') }}</a>
                 </div>
             </div>
         </div>
