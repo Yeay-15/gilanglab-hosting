@@ -16,7 +16,7 @@
             <aside class="hidden lg:flex w-64 min-h-screen shrink-0 flex-col justify-between gap-6 border-r border-light-outline-variant bg-light-surface-container-lowest p-6">
                 <div class="flex flex-col gap-6">
                     <a href="{{ url('/') }}" class="shrink-0">
-                        <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-8 w-auto">
+                        <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-11 w-auto">
                     </a>
 
                     <nav aria-label="Menu utama" class="flex flex-col gap-1">

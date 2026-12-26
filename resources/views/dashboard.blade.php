@@ -1,24 +1,41 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-light-on-surface leading-tight">
             {{ __('Dashboard') }}
         </h2>
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 space-y-4">
-                    <p>{{ __("You're logged in!") }}</p>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="{{ route('projects.index') }}" class="btn btn-primary btn-sm">{{ __('Projects Saya') }}</a>
-                        <a href="{{ route('plans.index') }}" class="btn btn-sm">{{ __('Lihat Plan') }}</a>
-                        <a href="{{ route('subscriptions.index') }}" class="btn btn-sm">{{ __('Langganan Saya') }}</a>
-                        @if (Auth::user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline">{{ __('Panel Admin') }}</a>
-                        @endif
-                    </div>
-                </div>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <p class="text-lg font-semibold">Halo, {{ Auth::user()->name }}</p>
+            <p class="mt-1 text-sm text-light-on-surface-variant">Kelola project Laravel, langganan, dan dokumentasi kamu dari sini.</p>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @php
+                    $menuCards = [
+                        ['route' => 'projects.index', 'icon' => 'deployed_code', 'tint' => 'bg-brand-purple/10 text-brand-purple', 'title' => 'Projects Saya', 'desc' => 'Deploy, log, .env, domain, dan file manager per project.'],
+                        ['route' => 'plans.index', 'icon' => 'sell', 'title' => 'Lihat Plan', 'desc' => 'Bandingkan Starter, Standard, dan Pro — lalu checkout via Midtrans.', 'tint' => 'bg-brand-blue/10 text-light-secondary'],
+                        ['route' => 'subscriptions.index', 'icon' => 'receipt_long', 'title' => 'Langganan Saya', 'desc' => 'Status langganan aktif, pending, dan masa berlakunya.', 'tint' => 'bg-brand-tosca/10 text-success'],
+                        ['route' => 'docs', 'icon' => 'menu_book', 'title' => 'Dokumentasi', 'desc' => 'Panduan deploy key, webhook, .env, dan custom domain.', 'tint' => 'bg-brand-amber/15 text-warning'],
+                    ];
+                    if (Auth::user()->isAdmin()) {
+                        $menuCards[] = ['route' => 'admin.monitoring', 'icon' => 'monitoring', 'title' => 'Monitoring', 'desc' => 'Status semua container, RAM/CPU server, disk, dan audit log.', 'tint' => 'bg-brand-pink/10 text-brand-pink'];
+                        $menuCards[] = ['route' => 'admin.dashboard', 'icon' => 'admin_panel_settings', 'title' => 'Panel Admin', 'desc' => 'Kelola plan, approve langganan, dan pantau slot RAM.', 'tint' => 'bg-light-secondary-container text-light-primary'];
+                    }
+                @endphp
+
+                @foreach ($menuCards as $card)
+                    <a href="{{ route($card['route']) }}" class="group flex items-center gap-4 rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-5 shadow-sm transition hover:border-light-primary/50 hover:shadow">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $card['tint'] }}">
+                            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ $card['icon'] }}</span>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-semibold">{{ $card['title'] }}</span>
+                            <span class="mt-0.5 block text-sm text-light-on-surface-variant">{{ $card['desc'] }}</span>
+                        </span>
+                        <span class="material-symbols-outlined shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-light-primary" aria-hidden="true">chevron_right</span>
+                    </a>
+                @endforeach
             </div>
         </div>
     </div>

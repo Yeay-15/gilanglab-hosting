@@ -10,13 +10,14 @@ use App\Http\Controllers\ProjectDomainController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\Webhook\GithubWebhookController;
 use App\Http\Controllers\Webhook\MidtransWebhookController;
+use App\Models\Plan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $plans = collect();
     try {
-        $plans = \App\Models\Plan::where('is_active', true)->orderBy('ram_limit_mb')->get();
-    } catch (\Throwable) {
+        $plans = Plan::where('is_active', true)->orderBy('ram_limit_mb')->get();
+    } catch (Throwable) {
         // DB belum termigrasi (setup awal) — view memakai fallback statis.
     }
 
@@ -52,7 +53,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
-    Route::get('/plans/{plan:slug}/checkout', fn (\App\Models\Plan $plan) => view('checkout', compact('plan')))->name('plans.checkout');
+    Route::get('/plans/{plan:slug}/checkout', fn (Plan $plan) => view('checkout', compact('plan')))->name('plans.checkout');
     Route::post('/plans/{plan:slug}/subscribe', [SubscriptionController::class, 'store'])->name('plans.subscribe');
     Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
 
