@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
 <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="{{ url('/') }}" class="shrink-0">
-            <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-8 w-auto">
+            <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-11 w-auto">
         </a>
         <nav class="flex items-center gap-2">
             <a href="{{ url('/') }}" class="btn btn-ghost btn-sm">Beranda</a>
@@ -76,7 +76,7 @@
     </div>
 </main>
 
-<footer class="border-t border-light-outline-variant py-6 text-center text-xs text-slate-400">
+<footer class="border-t border-light-outline-variant py-6 text-center text-xs text-light-on-surface-variant">
     © {{ date('Y') }} GilangLab Hosting · Dokumentasi
 </footer>
 </body>
