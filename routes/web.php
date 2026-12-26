@@ -13,7 +13,14 @@ use App\Http\Controllers\Webhook\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $plans = collect();
+    try {
+        $plans = \App\Models\Plan::where('is_active', true)->orderBy('ram_limit_mb')->get();
+    } catch (\Throwable) {
+        // DB belum termigrasi (setup awal) — view memakai fallback statis.
+    }
+
+    return view('welcome', compact('plans'));
 });
 
 Route::post('/webhooks/github/{project:slug}', GithubWebhookController::class)

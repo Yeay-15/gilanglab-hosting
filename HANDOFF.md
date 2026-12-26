@@ -6,7 +6,7 @@
 
 | Item | Nilai |
 |---|---|
-| **Tanggal update terakhir** | 2026-12-27 (sesi #49, resto selesai) |
+| **Tanggal update terakhir** | 2026-12-27 (sesi #50, landing page live) |
 | **Fase aktif** | Fase 0 selesai kecuali keputusan target RAM: hardening, zram, stack infra, firewall tenant (termasuk dua kali reboot) **dan image tenant (0c) terpasang dan teruji di VivoBook/Docker** (2026-12-23: `test-image.sh` 13 lulus/0 gagal untuk `:8.3` dan `:8.4`, termasuk asersi limit/memswap/pids/tmpfs). Fase 1a fondasi domain selesai sesi #25; Stage 1B selesai sesi #26; Stage 1C selesai sesi #27; Stage 1D selesai sesi #28; Stage 1E selesai sesi #29; Stage 1F selesai sesi #30; Stage 1G (pipeline deploy) selesai sesi #31 — **terbukti live di LOQ**: deploy fixture Laravel dari git lokal sampai HTTP 200 lewat Caddy, termasuk migrasi ke DB tenant sungguhan. Stage 1H selesai sesi #32; Stage 1I selesai sesi #33–35 termasuk **uji reboot lulus** (semua service naik sendiri; panel + katiber 200; firewall tetap memblokir). **Fase 1 selesai.** Fase 2A–2D selesai (#36–#40) lalu smoke fixture pemilik membuktikan 2A+2B+2C sungguhan (#42) — **Fase 2 selesai.** Fase 3A backup R2 (#43–44), 3B file manager (#45), 3C payment Midtrans (#46–47), 3D monitoring (#48), dan item resto infra (#49) selesai — **seluruh roadmap selesai**; tersisa hanya keputusan/tindakan pemilik di Next Action #1. |
 | **Status keseluruhan** | **PROYEK SELESAI (kode).** Portal produksi live (panel, worker deploy+backup, scheduler), suite **128 lulus**, semua commit ter-push ke `origin/main`. Sisa murni keputusan pemilik: target RAM, harga final + key production Midtrans, rotasi kredensial yang pernah tertempel, DNS/repo smoke opsional. |
 | **Rujukan spesifikasi** | [`PRD.md`](./PRD.md) (Draft Final v1.0) |
