@@ -47,9 +47,6 @@
                 </div>
 
                 <div class="flex flex-col gap-1 border-t border-light-outline-variant dark:border-dark-outline-variant pt-4">
-                    <div class="mb-1">
-                        @include('components.theme-toggle')
-                    </div>
                     <p class="font-medium text-sm">{{ Auth::user()?->name }}</p>
                     <p class="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ Auth::user()?->email }}</p>
                     <form method="POST" action="{{ route('logout') }}" class="mt-2">
