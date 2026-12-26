@@ -116,18 +116,18 @@
 </section>
 
 {{-- ============ 2. PRICING ============ --}}
-<section id="pricing" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+<section id="pricing" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" x-data="{ yearly: false }">
     <div class="text-center">
         <h2 class="text-3xl font-bold">Harga transparan, resource jelas</h2>
         <p class="mt-2 text-slate-600 ">Semua plan termasuk subdomain HTTPS gratis, database terisolasi, dan deploy otomatis.</p>
-        <div class="mt-6 inline-flex items-center gap-3" x-data="{ yearly: false }">
+        <div class="mt-6 inline-flex items-center gap-3">
             <span :class="!yearly ? 'font-bold' : 'text-light-on-surface-variant'">Bulanan</span>
             <input type="checkbox" class="toggle toggle-success" x-model="yearly" aria-label="Toggle tahunan" />
             <span :class="yearly ? 'font-bold' : 'text-light-on-surface-variant'">Tahunan <span class="badge badge-success badge-sm">hemat ±17%</span></span>
         </div>
     </div>
 
-    <div class="mt-10 grid gap-6 md:grid-cols-3" x-data="{ yearly: false }">
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
         @php
             $fallbackPlans = [
                 (object) ['slug' => 'starter', 'name' => 'Starter', 'price_monthly_idr' => 15000, 'ram_limit_mb' => 256, 'cpu_limit' => '0.50', 'disk_quota_mb' => 2048, 'max_projects' => 1, 'allow_custom_domain' => false, 'max_custom_domains' => 0, 'allow_webhook' => true],
