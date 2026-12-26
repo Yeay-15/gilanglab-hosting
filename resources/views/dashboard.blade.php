@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-light-on-surface leading-tight">
+        <h2 class="font-semibold text-xl text-light-on-surface dark:text-dark-on-surface leading-tight">
             {{ __('Dashboard') }}
         </h2>
     </x-slot>
@@ -8,7 +8,7 @@
     <div class="py-12">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <p class="text-lg font-semibold">Halo, {{ Auth::user()->name }}</p>
-            <p class="mt-1 text-sm text-light-on-surface-variant">Kelola project Laravel, langganan, dan dokumentasi kamu dari sini.</p>
+            <p class="mt-1 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Kelola project Laravel, langganan, dan dokumentasi kamu dari sini.</p>
 
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @php
@@ -20,18 +20,18 @@
                     ];
                     if (Auth::user()->isAdmin()) {
                         $menuCards[] = ['route' => 'admin.monitoring', 'icon' => 'monitoring', 'title' => 'Monitoring', 'desc' => 'Status semua container, RAM/CPU server, disk, dan audit log.', 'tint' => 'bg-brand-pink/10 text-brand-pink'];
-                        $menuCards[] = ['route' => 'admin.dashboard', 'icon' => 'admin_panel_settings', 'title' => 'Panel Admin', 'desc' => 'Kelola plan, approve langganan, dan pantau slot RAM.', 'tint' => 'bg-light-secondary-container text-light-primary'];
+                        $menuCards[] = ['route' => 'admin.dashboard', 'icon' => 'admin_panel_settings', 'title' => 'Panel Admin', 'desc' => 'Kelola plan, approve langganan, dan pantau slot RAM.', 'tint' => 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary'];
                     }
                 @endphp
 
                 @foreach ($menuCards as $card)
-                    <a href="{{ route($card['route']) }}" class="group flex items-center gap-4 rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-5 shadow-sm transition hover:border-light-primary/50 hover:shadow">
+                    <a href="{{ route($card['route']) }}" class="group flex items-center gap-4 rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-5 shadow-sm transition hover:border-light-primary/50 hover:shadow">
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $card['tint'] }}">
                             <span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ $card['icon'] }}</span>
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block font-semibold">{{ $card['title'] }}</span>
-                            <span class="mt-0.5 block text-sm text-light-on-surface-variant">{{ $card['desc'] }}</span>
+                            <span class="mt-0.5 block text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ $card['desc'] }}</span>
                         </span>
                         <span class="material-symbols-outlined shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-light-primary" aria-hidden="true">chevron_right</span>
                     </a>

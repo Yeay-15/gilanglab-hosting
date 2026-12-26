@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.theme-init')
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Laravel') }}</title>
@@ -10,10 +11,10 @@
         <!-- Fonts dimuat dari resources/css/app.css (Outfit + Spline Sans Mono + Material Symbols, desain Stitch) -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-light-on-surface">
-        <div class="min-h-screen bg-light-surface-container-low flex">
+    <body class="font-sans antialiased text-light-on-surface dark:text-dark-on-surface">
+        <div class="min-h-screen bg-light-surface-container-low dark:bg-dark-surface-container-lowest flex">
             {{-- Sidebar desktop (desain Stitch Client Dashboard) --}}
-            <aside class="hidden lg:flex w-64 min-h-screen shrink-0 flex-col justify-between gap-6 border-r border-light-outline-variant bg-light-surface-container-lowest p-6">
+            <aside class="hidden lg:flex w-64 min-h-screen shrink-0 flex-col justify-between gap-6 border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-6">
                 <div class="flex flex-col gap-6">
                     <a href="{{ url('/') }}" class="shrink-0">
                         <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-11 w-auto">
@@ -34,7 +35,7 @@
                         @endphp
                         @foreach ($sideLinks as $link)
                             <a href="{{ route($link['route']) }}"
-                               class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap {{ $link['active'] ? 'bg-light-secondary-container text-light-on-secondary-container' : 'text-light-on-surface-variant hover:bg-light-surface-container-low' }}">
+                               class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap {{ $link['active'] ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low' }}">
                                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ $link['icon'] }}</span>
                                 <span>{{ $link['label'] }}</span>
                             </a>
@@ -42,12 +43,15 @@
                     </nav>
                 </div>
 
-                <div class="flex flex-col gap-1 border-t border-light-outline-variant pt-4">
+                <div class="flex flex-col gap-1 border-t border-light-outline-variant dark:border-dark-outline-variant pt-4">
+                    <div class="mb-1">
+                        @include('components.theme-toggle')
+                    </div>
                     <p class="font-medium text-sm">{{ Auth::user()?->name }}</p>
-                    <p class="font-mono text-xs text-light-on-surface-variant">{{ Auth::user()?->email }}</p>
+                    <p class="font-mono text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">{{ Auth::user()?->email }}</p>
                     <form method="POST" action="{{ route('logout') }}" class="mt-2">
                         @csrf
-                        <button class="flex items-center gap-2 text-sm text-light-on-surface-variant hover:text-light-primary">
+                        <button class="flex items-center gap-2 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span> Log Out
                         </button>
                     </form>
@@ -59,7 +63,7 @@
 
                 <!-- Page Heading -->
                 @isset($header)
-                    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+                    <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container">
                         <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                             {{ $header }}
                         </div>

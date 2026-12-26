@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.theme-init')
     <title>Dokumentasi — GilangLab Hosting</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-light-surface-container-low font-sans text-light-on-surface antialiased">
-<header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+<body class="bg-light-surface-container-low dark:bg-dark-surface-container-lowest font-sans text-light-on-surface dark:text-dark-on-surface antialiased">
+<header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="{{ url('/') }}" class="shrink-0">
             <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-11 w-auto">
         </a>
         <nav class="flex items-center gap-2">
+            @include('components.theme-toggle')
             <a href="{{ url('/') }}" class="btn btn-ghost btn-sm">Beranda</a>
             <a href="{{ route('plans.index') }}" class="btn btn-ghost btn-sm">Harga</a>
             @auth
@@ -26,7 +28,7 @@
 
 <main class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
     <h1 class="text-3xl font-extrabold">Dokumentasi &amp; Knowledge Base</h1>
-    <p class="mt-2 text-light-on-surface-variant">Panduan singkat menjalankan aplikasi Laravel-mu di GilangLab Hosting.</p>
+    <p class="mt-2 text-light-on-surface-variant dark:text-dark-on-surface-variant">Panduan singkat menjalankan aplikasi Laravel-mu di GilangLab Hosting.</p>
 
     <div class="mt-10 space-y-8">
         @foreach ([
@@ -62,11 +64,11 @@
                 'Langganan lewat masa aktif: project di-suspend (halaman Suspended). Perpanjang dari halaman Subscriptions untuk menghidupkan kembali.',
             ]],
         ] as [$icon, $title, $points])
-            <section class="rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm">
+            <section class="rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-6 shadow-sm">
                 <h2 class="flex items-center gap-2 text-lg font-bold">
-                    <span class="material-symbols-outlined text-light-primary" aria-hidden="true">{{ $icon }}</span> {{ $title }}
+                    <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">{{ $icon }}</span> {{ $title }}
                 </h2>
-                <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-light-on-surface-variant">
+                <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     @foreach ($points as $point)
                         <li>{{ $point }}</li>
                     @endforeach
@@ -76,7 +78,7 @@
     </div>
 </main>
 
-<footer class="border-t border-light-outline-variant py-6 text-center text-xs text-light-on-surface-variant">
+<footer class="border-t border-light-outline-variant dark:border-dark-outline-variant py-6 text-center text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
     © {{ date('Y') }} GilangLab Hosting · Dokumentasi
 </footer>
 </body>

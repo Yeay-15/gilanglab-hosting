@@ -4,6 +4,10 @@
 @plugin "@tailwindcss/forms";
 @plugin "daisyui";
 
+/* Tema digerakkan class .dark di <html> (bukan media browser) — dikelola
+   script init + toggle di layout (sesi #56). DaisyUI mengikuti via data-theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens dari Stitch (tailwind.config.js project 4501481151817990140, sesi #51).
    Nama kelas mengikuti token Stitch: bg-light-primary, text-light-on-surface, dst. */
 @theme {
