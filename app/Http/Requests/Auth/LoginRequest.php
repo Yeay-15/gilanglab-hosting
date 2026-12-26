@@ -55,6 +55,16 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if ($this->user()?->status === 'suspended') {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun kamu sedang disuspend. Hubungi admin GilangLab.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

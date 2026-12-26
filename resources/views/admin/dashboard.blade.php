@@ -13,7 +13,8 @@
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @php
                     $adminCards = [
-                        ['route' => 'admin.plans.index', 'icon' => 'sell', 'tint' => 'bg-brand-purple/10 text-brand-purple dark:bg-brand-purple/20 dark:text-brand-purple', 'title' => 'Kelola Plan', 'desc' => 'Aktifkan atau nonaktifkan plan dan atur katalog yang tampil.'],
+                        ['route' => 'admin.plans.index', 'icon' => 'sell', 'tint' => 'bg-brand-purple/10 text-brand-purple dark:bg-brand-purple/20 dark:text-brand-purple', 'title' => 'Kelola Plan', 'desc' => 'Tambah, edit, hapus, dan aktifkan/nonaktifkan plan dari dashboard.'],
+                        ['route' => 'admin.users.index', 'icon' => 'group', 'tint' => 'bg-brand-pink/10 text-brand-pink dark:bg-brand-pink/20 dark:text-brand-pink', 'title' => 'Kelola User', 'desc' => 'Cari user, ubah role admin/client, suspend, atau hapus akun.'],
                         ['route' => 'admin.subscriptions.index', 'icon' => 'receipt_long', 'tint' => 'bg-brand-tosca/10 text-success dark:bg-brand-tosca/20 dark:text-brand-tosca', 'title' => 'Langganan & Slot RAM', 'desc' => 'Setujui permintaan langganan, perpanjang, dan suspend akses.'],
                         ['route' => 'admin.monitoring', 'icon' => 'monitoring', 'tint' => 'bg-brand-blue/10 text-light-secondary dark:bg-brand-blue/20 dark:text-brand-blue', 'title' => 'Monitoring Server', 'desc' => 'Pantau RAM, swap, disk, container, dan audit log terbaru.'],
                         ['route' => 'dashboard', 'icon' => 'dashboard', 'tint' => 'bg-brand-amber/15 text-warning dark:bg-brand-amber/20 dark:text-brand-amber', 'title' => 'Kembali ke Dashboard', 'desc' => 'Lihat menu pengguna dan pintasan project kamu.'],

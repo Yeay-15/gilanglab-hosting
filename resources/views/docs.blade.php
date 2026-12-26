@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.theme-init')
+            <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/logo-icon.png') }}">
     <title>Dokumentasi — GilangLab Hosting</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
