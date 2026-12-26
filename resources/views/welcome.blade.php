@@ -22,15 +22,7 @@
             <a href="#cek-domain" class="hover:text-light-primary dark:hover:text-dark-primary">Cek Subdomain</a>
             <a href="#faq" class="hover:text-light-primary dark:hover:text-dark-primary">FAQ</a>
         </nav>
-        <div class="flex items-center gap-2">
-            @include('components.theme-toggle')
-            @auth
-                <a href="{{ route('dashboard') }}" class="btn btn-primary btn-sm bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Dashboard</a>
-            @else
-                <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">Log in</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-sm bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Mulai Deploy</a>
-            @endauth
-        </div>
+        <x-header-actions />
     </div>
 </header>
 

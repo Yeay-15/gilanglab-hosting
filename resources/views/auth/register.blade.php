@@ -1,10 +1,10 @@
 <x-guest-layout>
-    <div class="mb-6">
-        <h1 class="text-2xl font-extrabold text-light-on-surface">Daftar Akun</h1>
-        <p class="mt-1 text-sm text-light-on-surface-variant">Buat akun untuk mulai deploy aplikasi Laravel pertamamu.</p>
+    <div class="mb-5">
+        <h1 class="text-2xl font-extrabold text-light-on-surface dark:text-dark-on-surface">Daftar Akun</h1>
+        <p class="mt-1 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Buat akun untuk mulai deploy aplikasi Laravel pertamamu.</p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+    <form method="POST" action="{{ route('register') }}" class="space-y-3">
         @csrf
 
         <div>
@@ -41,7 +41,7 @@
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-light-on-surface-variant">
+    <p class="mt-5 text-center text-sm text-light-on-surface-variant">
         Sudah punya akun?
         <a href="{{ route('login') }}" class="font-semibold text-light-primary hover:underline">{{ __('Masuk di sini') }}</a>
     </p>

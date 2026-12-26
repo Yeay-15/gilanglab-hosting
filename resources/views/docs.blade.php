@@ -14,14 +14,9 @@
             <x-brand-logo class="h-11 w-auto" />
         </a>
         <nav class="flex items-center gap-2">
-            @include('components.theme-toggle')
-            <a href="{{ url('/') }}" class="btn btn-ghost btn-sm">Beranda</a>
-            <a href="{{ route('plans.index') }}" class="btn btn-ghost btn-sm">Harga</a>
-            @auth
-                <a href="{{ route('dashboard') }}" class="btn btn-sm border-light-primary bg-light-primary text-light-on-primary hover:bg-light-primary-container">Dashboard</a>
-            @else
-                <a href="{{ route('login') }}" class="btn btn-sm border-light-primary bg-light-primary text-light-on-primary hover:bg-light-primary-container">Masuk</a>
-            @endauth
+            <a href="{{ url('/') }}" class="hidden btn btn-ghost btn-sm sm:inline-flex">Beranda</a>
+            <a href="{{ route('plans.index') }}" class="hidden btn btn-ghost btn-sm sm:inline-flex">Harga</a>
+            <x-header-actions />
         </nav>
     </div>
 </header>

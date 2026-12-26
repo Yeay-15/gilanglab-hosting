@@ -2,12 +2,12 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <div class="mb-6">
-        <h1 class="text-2xl font-extrabold text-light-on-surface">Masuk</h1>
-        <p class="mt-1 text-sm text-light-on-surface-variant">Selamat datang kembali.</p>
+    <div class="mb-5">
+        <h1 class="text-2xl font-extrabold text-light-on-surface dark:text-dark-on-surface">Masuk</h1>
+        <p class="mt-1 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Selamat datang kembali.</p>
     </div>
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login') }}" class="space-y-3.5">
         @csrf
 
         <div>
@@ -42,7 +42,7 @@
         </button>
     </form>
 
-    <div class="mt-6 flex items-center gap-3 text-xs text-light-on-surface-variant">
+    <div class="mt-5 flex items-center gap-3 text-xs text-light-on-surface-variant">
         <span class="h-px flex-1 bg-light-outline-variant"></span>
         <span>Belum punya akun?</span>
         <span class="h-px flex-1 bg-light-outline-variant"></span>
