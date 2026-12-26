@@ -251,7 +251,10 @@ class GitDeployService
             'paas-builder-composer-'.$deployment->id,
             [
                 'Image' => 'composer:2',
-                'Cmd' => ['install', '--no-dev', '--optimize-autoloader', '--prefer-dist', '--no-interaction'],
+                'Entrypoint' => ['sh'],
+                'Cmd' => ['-c',
+                    'git config --global --safe.directory /app && '
+                    .'composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --ignore-platform-req=ext-gd'],
                 'HostConfig' => [
                     'Memory' => 512 * 1024 * 1024,
                     'NanoCpus' => 750_000_000,

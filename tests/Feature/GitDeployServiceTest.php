@@ -137,7 +137,9 @@ class GitDeployServiceTest extends TestCase
     {
         $docker->shouldReceive('runEphemeral')
             ->once()
-            ->with(Mockery::pattern('/composer/'), Mockery::on(fn ($p) => ($p['Image'] ?? '') === 'composer:2'), Mockery::type('int'))
+            ->with(Mockery::pattern('/composer/'), Mockery::on(fn ($p) => ($p['Image'] ?? '') === 'composer:2'
+                && str_contains(implode(' ', (array) ($p['Cmd'] ?? [])), '--safe.directory /app')
+                && str_contains(implode(' ', (array) ($p['Cmd'] ?? [])), '--ignore-platform-req=ext-gd')), Mockery::type('int'))
             ->andReturn(['exit_code' => 0, 'logs' => 'composer ok', 'container_id' => 'b1']);
         $docker->shouldReceive('runEphemeral')
             ->once()
