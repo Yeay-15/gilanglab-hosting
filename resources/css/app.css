@@ -1,4 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
 @import "tailwindcss";
 
 @plugin "@tailwindcss/forms";
 @plugin "daisyui";
+
+/* Design tokens dari Stitch (tailwind.config.js project 4501481151817990140, sesi #51).
+   Nama kelas mengikuti token Stitch: bg-light-primary, text-light-on-surface, dst. */
+@theme {
+    --font-sans: "Outfit", ui-sans-system, system-ui, sans-serif;
+    --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+
+    --color-brand-purple: #7C5CFF;
+    --color-brand-blue: #1FA2FF;
+    --color-brand-tosca: #12D6A8;
+    --color-brand-pink: #FF5C8A;
+    --color-brand-amber: #FFB020;
+
+    --color-light-primary: #6A55E8;
+    --color-light-on-primary: #FFFFFF;
+    --color-light-primary-container: #5743D6;
+    --color-light-on-primary-container: #FFFFFF;
+    --color-light-secondary: #1F8BEF;
+    --color-light-on-secondary: #222222;
+    --color-light-secondary-container: #EEF0FC;
+    --color-light-on-secondary-container: #17203A;
+    --color-light-tertiary: #12B5C9;
+    --color-light-tertiary-container: #E0F7FA;
+    --color-light-error: #BA1A1A;
+    --color-light-error-container: #FFDAD6;
+
+    --color-light-background: #FFFFFF;
+    --color-light-on-background: #17203A;
+    --color-light-surface: #FFFFFF;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #F1F3FA;
+    --color-light-surface-container: #E8ECF6;
+    --color-light-surface-container-high: #DDE3F0;
+    --color-light-on-surface: #17203A;
+    --color-light-surface-variant: #F1F3FA;
+    --color-light-on-surface-variant: #475569;
+    --color-light-outline: #64748B;
+    --color-light-outline-variant: #D5DCEB;
+    --color-light-inverse-surface: #11172B;
+    --color-light-inverse-on-surface: #F1F3FA;
+
+    --color-dark-primary: #7C5CFF;
+    --color-dark-on-primary: #0C0C0C;
+    --color-dark-primary-container: #6A55E8;
+    --color-dark-secondary: #1FA2FF;
+    --color-dark-secondary-container: #1B2440;
+    --color-dark-on-secondary-container: #F1F3FA;
+    --color-dark-tertiary: #12D6A8;
+    --color-dark-tertiary-container: #17203A;
+    --color-dark-on-tertiary-container: #12D6A8;
+    --color-dark-background: #11172B;
+    --color-dark-on-background: #F1F3FA;
+    --color-dark-surface: #11172B;
+    --color-dark-surface-container-lowest: #0C1120;
+    --color-dark-surface-container-low: #17203A;
+    --color-dark-surface-container: #1B2440;
+    --color-dark-surface-container-high: #232E4F;
+    --color-dark-on-surface: #F1F3FA;
+    --color-dark-surface-variant: #1B2440;
+    --color-dark-on-surface-variant: #CBD5E1;
+    --color-dark-outline-variant: #2C395E;
+
+    --color-success: #047857;
+    --color-success-container: #D1FAE5;
+    --color-on-success-container: #064E3B;
+    --color-warning: #B45309;
+    --color-warning-container: #FEF3C7;
+    --color-terminal-bg: #11172B;
+    --color-terminal-surface: #1B2440;
+    --color-terminal-text: #F1F3FA;
+    --color-terminal-muted: #94A3B8;
+    --color-terminal-accent: #12D6A8;
+}
+
+/* Gradient brand khas Stitch (dipakai sebagai aksen atas kartu/widget). */
+.brand-gradient {
+    background: linear-gradient(45deg, #7C5CFF, #1FA2FF, #12D6A8);
+}
+
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+}

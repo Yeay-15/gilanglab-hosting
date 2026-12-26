@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GilangLab Hosting — Laravel-only mini-PaaS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="/" class="flex items-center gap-gutter-sm shrink-0">
+        <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-8 w-auto">
+      </a>
+
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-gutter-lg">
+        <a href="#pricing" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Harga</a>
+        <a href="#subdomain-checker" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Cek Subdomain</a>
+        <a href="/docs" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Dokumentasi</a>
+        <a href="/status" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Status</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Masuk</span>
+        </a>
+        <a href="/register" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Mulai Deploy</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- Section 1: Hero -->
+    <section class="max-w-7xl mx-auto px-gutter-lg py-section lg:py-section-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+          <div class="inline-flex items-center gap-gutter-xs self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">deployed_code</span>
+            <span data-design-text-token="label-sm">GilangLab Hosting · Laravel-only mini-PaaS</span>
+          </div>
+
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+            Deploy Laravel kamu dalam hitungan menit, tanpa ribet urus server.
+          </h1>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Hubungkan repo Git, kami build &amp; deploy otomatis ke container terisolasi lengkap dengan database MariaDB, HTTPS subdomain gratis, dan dashboard pengelolaan .env, log, dan domain.
+          </p>
+
+          <ul class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-success text-[20px]" aria-hidden="true">check_circle</span>
+              <span>Git push = auto-deploy (webhook)</span>
+            </li>
+            <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-success text-[20px]" aria-hidden="true">check_circle</span>
+              <span>Subdomain HTTPS gratis <code class="font-mono text-mono-sm text-light-primary">*.gilanglab.web.id</code></span>
+            </li>
+            <li class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-success text-[20px]" aria-hidden="true">check_circle</span>
+              <span>Database MariaDB terisolasi per project</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <a href="/register" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rocket_launch</span>
+              <span data-design-text-token="label-lg">Mulai Deploy</span>
+            </a>
+            <a href="#pricing" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Lihat Harga</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Original Performance & Deploy Preview Widget -->
+        <div class="lg:col-span-5">
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant shadow-md overflow-hidden">
+            <div class="h-1.5 w-full" style="background: linear-gradient(45deg, #7C5CFF, #1FA2FF, #12D6A8);"></div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">dns</span>
+                <span class="font-title text-title-md text-light-on-surface">tokoku-laravel</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-mono text-mono-sm">preview</span>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm">success</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="bg-light-surface-container-low rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">RAM Container</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">128/256 MB</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-highest overflow-hidden">
+                  <div class="h-full w-1/2 rounded-full bg-light-primary"></div>
+                </div>
+              </div>
+
+              <div class="bg-light-surface-container-low rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">CPU Load</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">14%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-highest overflow-hidden">
+                  <div class="h-full w-[14%] rounded-full bg-success"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-xl bg-light-surface-container-low">
+              <span class="font-body text-body-md text-light-on-surface-variant">Runtime Worker</span>
+              <span class="font-mono text-mono-sm text-light-primary">PHP-FPM ondemand</span>
+            </div>
+
+            <!-- Mini deploy-log terminal snippet -->
+            <div class="bg-terminal-bg rounded-xl p-gutter-md font-mono text-mono-sm text-terminal-text flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-terminal-muted pb-1 border-b border-terminal-surface">
+                <span>deploy-log.txt</span>
+                <span>#webhook-84a1</span>
+              </div>
+              <p><span class="text-terminal-accent">$</span> git push origin main</p>
+              <p class="text-terminal-accent">✓ building (composer install --no-dev)</p>
+              <p class="text-terminal-accent">✓ deploying (artisan migrate --force)</p>
+              <p class="text-terminal-text">✓ live at <span class="underline">tokoku.gilanglab.web.id</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <!-- Section 2: Interactive Plan Selector -->
+    <section id="pricing" class="bg-light-surface-container-low border-y border-light-outline-variant py-section lg:py-section-lg">
+      <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Pilih paket sesuai skala Laravel kamu
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant">
+              Resource container terisolasi dengan database MariaDB dan SSL otomatis. Tanpa biaya tersembunyi.
+            </p>
+          </div>
+
+          <!-- Billing Toggle -->
+          <div class="flex flex-col items-start md:items-end gap-gutter-xs">
+            <div class="inline-flex items-center p-1 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant" role="group" aria-label="Periode tagihan">
+              <button type="button" id="bill-monthly" onclick="setBilling('monthly')" class="px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+                Bulanan
+              </button>
+              <button type="button" id="bill-yearly" onclick="setBilling('yearly')" class="px-gutter-md py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change">
+                Tahunan (Hemat 15%)
+              </button>
+            </div>
+            <p id="billing-note" class="font-body text-body-md text-light-on-surface-variant">
+              Tagihan diproses bulanan via Midtrans.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3-Column Comparison Cards (Data-driven) -->
+        <div id="plans-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch"></div>
+
+        <!-- Feature-group Accordions -->
+        <div class="flex flex-col gap-gutter-md pt-gutter-md">
+          <h3 class="font-title text-title-lg text-light-on-surface">Detail Fitur per Kategori</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden">
+              <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">terminal</span>
+                  <span class="font-title text-title-md text-light-on-surface">Deploy &amp; Git</span>
+                </div>
+                <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Mendukung repo GitHub public maupun private melalui SSH deploy key otomatis. Setiap push ke branch pilihan memicu webhook build &amp; deploy.
+              </div>
+            </details>
+
+            <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden">
+              <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">database</span>
+                  <span class="font-title text-title-md text-light-on-surface">Database &amp; Backup</span>
+                </div>
+                <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Setiap project mendapat instance database &amp; user MariaDB terpisah, tombol Export SQL 1-klik, serta backup otomatis ke Cloudflare R2 (mingguan atau harian).
+              </div>
+            </details>
+
+            <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden">
+              <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">language</span>
+                  <span class="font-title text-title-md text-light-on-surface">Domain &amp; SSL</span>
+                </div>
+                <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Subdomain level-1 <code class="font-mono text-mono-sm">*.gilanglab.web.id</code> langsung aktif dengan SSL wildcard gratis. Paket Standard &amp; Pro mendukung custom domain dengan verifikasi TXT + CNAME.
+              </div>
+            </details>
+
+            <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden">
+              <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">shield_lock</span>
+                  <span class="font-title text-title-md text-light-on-surface">Keamanan &amp; Isolasi</span>
+                </div>
+                <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                Setiap aplikasi berjalan dalam container terisolasi dengan jaringan terpisah, variabel <code class="font-mono text-mono-sm">.env</code> terenkripsi, serta log deploy &amp; runtime real-time.
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Infrastructure & DX Showcase -->
+    <section class="max-w-7xl mx-auto px-gutter-lg py-section lg:py-section-lg flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm max-w-2xl">
+        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+          Infrastruktur transparan untuk developer Laravel
+        </h2>
+        <p class="font-body text-body-lg text-light-on-surface-variant">
+          Dirancang agar kamu fokus menulis kode, sementara build, migrasi database, dan SSL ditangani otomatis.
+        </p>
+      </div>
+
+      <!-- 5 Infrastructure Info Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+        <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">hard_drive</span>
+          </div>
+          <h3 class="font-title text-title-lg text-light-on-surface">Storage pool besar</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Kuota disk 2 GB, 5 GB, atau 10 GB per paket dari shared storage pool berkapasitas besar untuk aset dan log aplikasi.</p>
+        </article>
+
+        <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+          </div>
+          <h3 class="font-title text-title-lg text-light-on-surface">Live status &amp; monitoring</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Pantau penggunaan RAM, CPU, dan kuota disk container langsung dari dashboard dengan pembaruan terkini.</p>
+        </article>
+
+        <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">backup</span>
+          </div>
+          <h3 class="font-title text-title-lg text-light-on-surface">Automated backups</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Backup database harian/mingguan otomatis ke Cloudflare R2 yang teruji untuk proses restore cepat.</p>
+        </article>
+
+        <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+          </div>
+          <h3 class="font-title text-title-lg text-light-on-surface">SSL &amp; protection</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Wildcard SSL gratis via Cloudflare, perlindungan WAF edge, dan isolasi jaringan antar tenant.</p>
+        </article>
+
+        <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-sm md:col-span-2 lg:col-span-2">
+          <div class="w-10 h-10 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">code_blocks</span>
+          </div>
+          <h3 class="font-title text-title-lg text-light-on-surface">Laravel-native DX</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Otomatisasi Composer install, <code class="font-mono text-mono-sm">php artisan migrate</code>, serta cache config, route, dan view dengan runtime PHP-FPM ondemand (PHP 8.3 &amp; 8.4).</p>
+        </article>
+      </div>
+
+      <!-- Minimal Deploy Snippet Block -->
+      <div class="bg-terminal-bg rounded-2xl p-gutter-lg text-terminal-text font-mono text-mono-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md overflow-x-auto">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span class="text-terminal-accent font-semibold">$ git push origin main</span>
+          <span class="text-terminal-muted">→</span>
+          <span class="text-terminal-accent">✓ clone</span>
+          <span class="text-terminal-muted">→</span>
+          <span class="text-terminal-accent">✓ composer install</span>
+          <span class="text-terminal-muted">→</span>
+          <span class="text-terminal-accent">✓ migrate</span>
+          <span class="text-terminal-muted">→</span>
+          <span>✓ live at <span class="underline text-terminal-text">{slug}.gilanglab.web.id</span></span>
+        </div>
+        <a href="/docs" class="shrink-0 font-label text-label-sm text-terminal-accent hover:underline">Baca panduan deploy →</a>
+      </div>
+
+      <!-- Subdomain Checker Widget -->
+      <div id="subdomain-checker" class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg lg:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-headline-md text-light-on-surface">Cek ketersediaan subdomain gratis</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">Coba nama project kamu sekarang. Coba ketik <code class="font-mono text-mono-sm">toko-kita</code>, <code class="font-mono text-mono-sm">demo</code> (terpakai), atau <code class="font-mono text-mono-sm">admin</code> (reserved).</p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+          <div class="flex-1 flex items-center rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest focus-within:border-light-primary focus-within:ring-2 focus-within:ring-light-primary/20 overflow-hidden">
+            <input id="subdomain-input" type="text" value="toko-kita" placeholder="nama-project" aria-label="Nama subdomain" class="flex-1 border-0 bg-transparent px-3.5 py-2.5 font-mono text-mono-md text-light-on-surface focus:ring-0">
+            <span class="px-3.5 py-2.5 bg-light-surface-container-low border-l border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant shrink-0">.gilanglab.web.id</span>
+          </div>
+          <button type="button" onclick="checkSubdomain()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            <span>Cek Nama</span>
+          </button>
+        </div>
+        <div id="subdomain-result" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-xl bg-success-container text-on-success-container font-body text-body-md">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span><strong class="font-mono">toko-kita.gilanglab.web.id</strong> tersedia dan siap dipakai!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Guided Matcher, Testimonials & Searchable FAQ -->
+    <section class="bg-light-surface-container-low border-t border-light-outline-variant py-section lg:py-section-lg">
+      <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+
+        <!-- Guided Plan Matcher -->
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg lg:p-gutter-xl shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Bingung pilih paket? Jawab 3 pertanyaan singkat</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Kami bantu cocokkan resource yang pas untuk aplikasi Laravel kamu.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">1. Jenis project</span>
+                <div class="flex flex-wrap gap-gutter-sm" id="q-type">
+                  <button type="button" onclick="setMatcher('type', 'portfolio')" data-val="portfolio" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-label-sm bg-light-surface-container-lowest text-light-on-surface-variant">Tugas / Portofolio</button>
+                  <button type="button" onclick="setMatcher('type', 'umkm')" data-val="umkm" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-primary font-label text-label-sm bg-light-secondary-container text-light-on-secondary-container">UMKM / Bisnis</button>
+                  <button type="button" onclick="setMatcher('type', 'prod')" data-val="prod" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-label-sm bg-light-surface-container-lowest text-light-on-surface-variant">Production Kecil</button>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">2. Butuh custom domain sendiri?</span>
+                <div class="flex flex-wrap gap-gutter-sm" id="q-domain">
+                  <button type="button" onclick="setMatcher('domain', 'yes')" data-val="yes" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-primary font-label text-label-sm bg-light-secondary-container text-light-on-secondary-container">Ya, pakai domain sendiri</button>
+                  <button type="button" onclick="setMatcher('domain', 'no')" data-val="no" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-label-sm bg-light-surface-container-lowest text-light-on-surface-variant">Tidak, cukup *.gilanglab.web.id</button>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">3. Seberapa penting backup harian?</span>
+                <div class="flex flex-wrap gap-gutter-sm" id="q-backup">
+                  <button type="button" onclick="setMatcher('backup', 'daily')" data-val="daily" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-primary font-label text-label-sm bg-light-secondary-container text-light-on-secondary-container">Penting (harian)</button>
+                  <button type="button" onclick="setMatcher('backup', 'weekly')" data-val="weekly" class="matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-label-sm bg-light-surface-container-lowest text-light-on-surface-variant">Mingguan cukup</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="bg-light-surface-container-low rounded-2xl border-2 border-light-primary p-gutter-lg flex flex-col gap-gutter-md">
+              <span class="self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Hasil Pencocokan</span>
+              <div>
+                <h3 id="matcher-title" class="font-headline text-headline-md text-light-on-surface">Rekomendasi: Standard — Rp35.000/bln</h3>
+                <p id="matcher-desc" class="font-body text-body-md text-light-on-surface-variant mt-1">384 MB RAM, 0.75 vCPU, 5 GB disk, +1 custom domain, backup harian &amp; rollback 1-klik.</p>
+              </div>
+              <a id="matcher-cta" href="/checkout?plan=standard" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span>Pilih Paket Ini</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Concise Customer Proof (Placeholders as requested) -->
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Cerita Pengguna</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface-variant">“[PLACEHOLDER: Kutipan singkat pengalaman mahasiswa/developer saat deploy tugas akhir Laravel menggunakan subdomain gratis dan auto-deploy webhook.]”</p>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface">[Nama Pengguna 1]</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">[Mahasiswa / Developer]</p>
+              </div>
+            </article>
+            <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface-variant">“[PLACEHOLDER: Kutipan singkat pelaku UMKM atau agensi kecil yang memakai paket Standard dengan custom domain dan backup harian.]”</p>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface">[Nama Pengguna 2]</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">[Pemilik UMKM]</p>
+              </div>
+            </article>
+            <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface-variant">“[PLACEHOLDER: Kutipan singkat tentang kemudahan mengelola .env, melihat log deploy, dan ekspor database MariaDB.]”</p>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface">[Nama Pengguna 3]</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">[Freelance Laravel Dev]</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Searchable FAQ Accordion -->
+        <div id="faq" class="flex flex-col gap-gutter-md max-w-3xl mx-auto w-full pt-gutter-md">
+          <div class="text-center flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">Pertanyaan yang Sering Diajukan</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Cari topik seputar Laravel, webhook, custom domain, backup, atau pembayaran Midtrans.</p>
+          </div>
+
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+            <input id="faq-search" type="search" oninput="filterFaq()" placeholder="Cari pertanyaan... (misal: Laravel, webhook, domain, QRIS)" class="w-full pl-11 pr-4 py-3 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </div>
+
+          <div id="faq-list" class="flex flex-col gap-gutter-sm"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Structured Footer -->
+  <footer class="bg-terminal-bg text-terminal-text border-t border-terminal-surface">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-section grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <img src="../../uploads/gilanglab-horizontal-latar-gelap-ee4bed.png" alt="GilangLab Hosting" class="h-7 w-auto self-start">
+        <p class="font-body text-body-md text-terminal-muted">Laravel-only mini-PaaS</p>
+        <p class="font-mono text-mono-sm text-terminal-muted">halo@gilanglab.web.id</p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 class="font-title text-title-md text-terminal-text mb-1">Produk</h3>
+        <a href="/plans" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Harga &amp; Paket</a>
+        <a href="/docs" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Dokumentasi</a>
+        <a href="/status" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Status Layanan</a>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 class="font-title text-title-md text-terminal-text mb-1">Akun</h3>
+        <a href="/login" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Masuk</a>
+        <a href="/register" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Daftar</a>
+        <a href="/dashboard" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Client Dashboard</a>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 class="font-title text-title-md text-terminal-text mb-1">Legal</h3>
+        <a href="/terms" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Syarat &amp; Ketentuan</a>
+        <a href="/privacy" class="font-body text-body-md text-terminal-muted hover:text-terminal-accent">Kebijakan Privasi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PLANS = [
+      {
+        id: 'starter',
+        name: 'Starter',
+        desc: 'Cocok untuk tugas kuliah, portofolio, dan staging.',
+        monthlyPrice: 15000,
+        yearlyEffective: 12750,
+        ram: '256 MB', ramPct: 50,
+        cpu: '0.5 vCPU', cpuPct: 50,
+        disk: '2 GB', diskPct: 20,
+        recommended: false,
+        features: [
+          '1 project Laravel (PHP 8.3 / 8.4)',
+          'Subdomain gratis *.gilanglab.web.id',
+          'Database MariaDB isolated',
+          'Backup DB mingguan ke R2',
+          'Webhook auto-deploy, .env editor & deploy logs'
+        ]
+      },
+      {
+        id: 'standard',
+        name: 'Standard',
+        desc: 'Pilihan terbaik untuk UMKM dan aplikasi aktif.',
+        monthlyPrice: 35000,
+        yearlyEffective: 29750,
+        ram: '384 MB', ramPct: 75,
+        cpu: '0.75 vCPU', cpuPct: 75,
+        disk: '5 GB', diskPct: 50,
+        recommended: true,
+        features: [
+          '1 project Laravel + 1 Custom Domain',
+          'Database MariaDB isolated',
+          'Backup DB harian ke Cloudflare R2',
+          'Rollback 1-klik ke rilis sebelumnya',
+          'File Manager bawaan dashboard'
+        ]
+      },
+      {
+        id: 'pro',
+        name: 'Pro',
+        desc: 'Resource prioritas untuk traffic lebih tinggi.',
+        monthlyPrice: 75000,
+        yearlyEffective: 63750,
+        ram: '512 MB', ramPct: 100,
+        cpu: '1.0 vCPU', cpuPct: 100,
+        disk: '10 GB', diskPct: 100,
+        recommended: false,
+        features: [
+          '1 project Laravel + hingga 2 Custom Domain',
+          'Database MariaDB isolated',
+          'Backup DB harian + storage aplikasi',
+          'Priority container resources',
+          'Semua fitur .env editor, rollback & File Manager'
+        ]
+      }
+    ];
+
+    let billingMode = 'monthly';
+
+    function formatRp(num) {
+      return 'Rp' + num.toLocaleString('id-ID');
+    }
+
+    function renderPlans() {
+      const grid = document.getElementById('plans-grid');
+      grid.innerHTML = PLANS.map(p => {
+        const price = billingMode === 'monthly' ? p.monthlyPrice : p.yearlyEffective;
+        const borderCls = p.recommended ? 'border-2 border-light-primary shadow-md' : 'border border-light-outline-variant shadow-sm';
+        const btnCls = p.recommended
+          ? 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
+          : 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low';
+        return `
+          <article class="bg-light-surface-container-lowest rounded-2xl ${borderCls} p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-title text-title-lg text-light-on-surface">${p.name}</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">${p.desc}</p>
+                </div>
+                ${p.recommended ? '<span class="shrink-0 px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Direkomendasikan</span>' : ''}
+              </div>
+
+              <div>
+                <p class="font-headline text-headline-lg-mobile text-light-on-surface tabular-nums">
+                  ${formatRp(price)}<span class="font-body text-body-md text-light-on-surface-variant">/bln</span>
+                </p>
+              </div>
+
+              <!-- Resource Meters -->
+              <div class="bg-light-surface-container-low rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                    <span class="text-light-on-surface-variant">RAM</span>
+                    <span class="text-light-on-surface font-semibold">${p.ram}</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width:${p.ramPct}%"></div></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                    <span class="text-light-on-surface-variant">CPU</span>
+                    <span class="text-light-on-surface font-semibold">${p.cpu}</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width:${p.cpuPct}%"></div></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between font-mono text-mono-sm tabular-nums">
+                    <span class="text-light-on-surface-variant">Disk (Storage Pool)</span>
+                    <span class="text-light-on-surface font-semibold">${p.disk}</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest overflow-hidden"><div class="h-full rounded-full bg-light-primary" style="width:${p.diskPct}%"></div></div>
+                </div>
+              </div>
+
+              <ul class="flex flex-col gap-gutter-xs">
+                ${p.features.map(f => `
+                  <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface">
+                    <span class="material-symbols-outlined text-success text-[18px] mt-0.5 shrink-0" aria-hidden="true">check</span>
+                    <span>${f}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <a href="/checkout?plan=${p.id}" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-DEFAULT font-label text-label-lg transition-colors duration-state-change ${btnCls}">
+              Pilih ${p.name}
+            </a>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setBilling(mode) {
+      billingMode = mode;
+      const mBtn = document.getElementById('bill-monthly');
+      const yBtn = document.getElementById('bill-yearly');
+      const note = document.getElementById('billing-note');
+      if (mode === 'monthly') {
+        mBtn.className = 'px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change';
+        yBtn.className = 'px-gutter-md py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change';
+        note.textContent = 'Tagihan diproses bulanan via Midtrans.';
+      } else {
+        yBtn.className = 'px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change';
+        mBtn.className = 'px-gutter-md py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-lg hover:text-light-on-surface transition-colors duration-state-change';
+        note.textContent = 'Catatan: Pembayaran saat ini diproses bulanan via Midtrans (tampilan tahunan adalah estimasi tarif).';
+      }
+      renderPlans();
+    }
+
+    function checkSubdomain() {
+      const raw = document.getElementById('subdomain-input').value.trim().toLowerCase();
+      const box = document.getElementById('subdomain-result');
+      const reserved = ['admin', 'api', 'www', 'mail', 'status', 'root'];
+      const taken = ['demo', 'tokoku', 'kampus', 'laravel'];
+
+      if (!raw || !/^[a-z0-9-]+$/.test(raw) || reserved.includes(raw)) {
+        box.className = 'flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-xl bg-light-error-container text-light-on-error-container font-body text-body-md';
+        box.innerHTML = `<span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span><span><strong class="font-mono">${raw || '(kosong)'}.gilanglab.web.id</strong> tidak valid atau termasuk nama reserved.</span>`;
+      } else if (taken.includes(raw)) {
+        box.className = 'flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-xl bg-warning-container text-on-warning-container font-body text-body-md';
+        box.innerHTML = `<span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span><span><strong class="font-mono">${raw}.gilanglab.web.id</strong> sudah digunakan project lain. Coba variasi lain.</span>`;
+      } else {
+        box.className = 'flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-xl bg-success-container text-on-success-container font-body text-body-md';
+        box.innerHTML = `<span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span><span><strong class="font-mono">${raw}.gilanglab.web.id</strong> tersedia dan siap dipakai!</span>`;
+      }
+    }
+
+    const matcherState = { type: 'umkm', domain: 'yes', backup: 'daily' };
+    function setMatcher(key, val) {
+      matcherState[key] = val;
+      const group = document.getElementById('q-' + key);
+      group.querySelectorAll('button').forEach(btn => {
+        if (btn.dataset.val === val) {
+          btn.className = 'matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-primary font-label text-label-sm bg-light-secondary-container text-light-on-secondary-container';
+        } else {
+          btn.className = 'matcher-btn px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-label-sm bg-light-surface-container-lowest text-light-on-surface-variant';
+        }
+      });
+
+      let rec = PLANS[1]; // Standard default
+      if (matcherState.type === 'portfolio' && matcherState.domain === 'no' && matcherState.backup === 'weekly') {
+        rec = PLANS[0];
+      } else if (matcherState.type === 'prod') {
+        rec = PLANS[2];
+      }
+      document.getElementById('matcher-title').textContent = `Rekomendasi: ${rec.name} — ${formatRp(rec.monthlyPrice)}/bln`;
+      document.getElementById('matcher-desc').textContent = `${rec.ram} RAM, ${rec.cpu}, ${rec.disk} disk. ${rec.desc}`;
+      document.getElementById('matcher-cta').href = `/checkout?plan=${rec.id}`;
+    }
+
+    const FAQS = [
+      { q: 'Apakah hanya untuk Laravel?', a: 'Ya, pada tahap MVP ini GilangLab Hosting difokuskan 100% untuk aplikasi Laravel agar pipeline build, Composer, artisan migrate, dan PHP-FPM berjalan optimal.' },
+      { q: 'Bagaimana cara kerja auto-deploy?', a: 'Cukup hubungkan repositori GitHub kamu. Setiap kali ada git push ke branch utama, webhook otomatis menarik kode terbaru, menjalankan composer install, migrasi, dan me-restart container.' },
+      { q: 'Bisakah saya memakai custom domain sendiri?', a: 'Bisa pada paket Standard (1 domain) dan Pro (hingga 2 domain). Verifikasi kepemilikan dilakukan lewat TXT record lalu arahkan CNAME ke subdomain project kamu.' },
+      { q: 'Apakah database MariaDB saya terisolasi?', a: 'Ya. Setiap project mendapatkan database dan kredensial user MariaDB tersendiri yang tidak dapat diakses oleh tenant lain.' },
+      { q: 'Versi PHP apa saja yang didukung?', a: 'Kami mendukung PHP 8.3 dan PHP 8.4 dengan konfigurasi PHP-FPM ondemand.' },
+      { q: 'Bagaimana mekanisme backup dan restore?', a: 'Database di-backup otomatis (mingguan untuk Starter, harian untuk Standard & Pro) ke Cloudflare R2. Kamu juga bisa export SQL atau restore dari dashboard.' },
+      { q: 'Apa yang terjadi jika masa langganan habis?', a: 'Container aplikasi akan di-suspend sementara, namun data database dan file tetap disimpan. Perpanjang langganan untuk mengaktifkan kembali project kamu.' },
+      { q: 'Metode pembayaran apa saja yang tersedia?', a: 'Pembayaran diproses aman melalui Midtrans Snap: Transfer Bank (VA), e-Wallet (GoPay, OVO, DANA), QRIS, dan kartu kredit/debit.' }
+    ];
+
+    function filterFaq() {
+      const q = document.getElementById('faq-search').value.trim().toLowerCase();
+      const list = document.getElementById('faq-list');
+      const filtered = FAQS.filter(item => item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q));
+      if (!filtered.length) {
+        list.innerHTML = '<p class="text-center font-body text-body-md text-light-on-surface-variant py-gutter-lg">Tidak ada pertanyaan yang cocok dengan kata kunci tersebut.</p>';
+        return;
+      }
+      list.innerHTML = filtered.map(item => `
+        <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden">
+          <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none hover:bg-light-surface-container-low">
+            <span class="font-title text-title-md text-light-on-surface">${item.q}</span>
+            <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+            ${item.a}
+          </div>
+        </details>
+      `).join('');
+    }
+
+    renderPlans();
+    filterFaq();
+  </script>
+</body>
+</html>

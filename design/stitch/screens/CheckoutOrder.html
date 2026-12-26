@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout Paket — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-3xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between">
+      <a href="/plans" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span>Kembali ke Paket</span>
+      </a>
+      <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-7 w-auto">
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-lg">
+    <div>
+      <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">Konfirmasi Pesanan</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant">Periksa detail paket kamu sebelum diarahkan ke halaman pembayaran aman Midtrans Snap.</p>
+    </div>
+
+    <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant shadow-md p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Paket Dipilih</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface mt-2">Standard — Laravel Mini-PaaS</h2>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">384 MB RAM · 0.75 vCPU · 5 GB Disk · +1 Custom Domain · Backup Harian</p>
+        </div>
+        <div class="text-left sm:text-right">
+          <p class="font-headline text-headline-md text-light-on-surface tabular-nums">Rp35.000</p>
+          <p class="font-body text-body-md text-light-on-surface-variant">per 30 hari</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm font-body text-body-md">
+        <div class="flex justify-between">
+          <span class="text-light-on-surface-variant">Subtotal (1 bulan)</span>
+          <span class="text-light-on-surface tabular-nums">Rp35.000</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-light-on-surface-variant">Biaya Admin</span>
+          <span class="text-light-on-surface tabular-nums">Rp0</span>
+        </div>
+        <div class="flex justify-between pt-gutter-sm border-t border-light-outline-variant font-title text-title-md">
+          <span class="text-light-on-surface">Total Pembayaran</span>
+          <span class="text-light-primary tabular-nums">Rp35.000</span>
+        </div>
+      </div>
+
+      <div class="bg-light-surface-container-low rounded-xl p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-primary text-[20px] mt-0.5 shrink-0" aria-hidden="true">lock</span>
+        <div class="font-body text-body-md text-light-on-surface-variant">
+          Kamu akan diarahkan ke halaman resmi <strong class="text-light-on-surface">Midtrans Snap</strong> untuk memilih metode pembayaran (Virtual Account, QRIS, GoPay/OVO/DANA, atau Kartu). Kami tidak menyimpan data kartu kamu.
+        </div>
+      </div>
+
+      <a href="/dashboard/subscriptions?payment=pending" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+        <span>Lanjut ke Pembayaran Midtrans Snap</span>
+      </a>
+    </div>
+  </main>
+
+</body>
+</html>

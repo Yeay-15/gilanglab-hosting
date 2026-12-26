@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk &amp; Daftar — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body antialiased min-h-screen flex flex-col justify-between p-gutter-lg">
+
+  <header class="max-w-md w-full mx-auto pt-gutter-md flex items-center justify-between">
+    <a href="/" class="inline-flex items-center gap-gutter-sm">
+      <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-8 w-auto">
+    </a>
+    <a href="/" class="font-label text-label-lg text-light-primary hover:underline">← Beranda</a>
+  </header>
+
+  <main class="max-w-md w-full mx-auto my-gutter-xl">
+    <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant shadow-md overflow-hidden">
+      <div class="h-1.5 w-full" style="background: linear-gradient(45deg, #7C5CFF, #1FA2FF, #12D6A8);"></div>
+      <div class="p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-3 p-1 rounded-xl bg-light-surface-container-low border border-light-outline-variant" role="tablist">
+        <button type="button" id="tab-login" onclick="switchAuth('login')" class="py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface shadow-sm font-label text-label-sm">Masuk</button>
+        <button type="button" id="tab-register" onclick="switchAuth('register')" class="py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-sm">Daftar</button>
+        <button type="button" id="tab-reset" onclick="switchAuth('reset')" class="py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-sm">Reset</button>
+      </div>
+
+      <!-- Login Panel -->
+      <form id="panel-login" action="/dashboard" class="flex flex-col gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Masuk ke GilangLab</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Kelola project Laravel, log deploy, dan database kamu.</p>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">Email</span>
+          <input type="email" required placeholder="nama@domain.com" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-lg text-light-on-surface">Password</span>
+            <button type="button" onclick="switchAuth('reset')" class="font-label text-label-sm text-light-primary hover:underline">Lupa password?</button>
+          </div>
+          <input type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <button type="submit" class="w-full py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <!-- Register Panel -->
+      <form id="panel-register" action="/dashboard" class="flex flex-col gap-gutter-md hidden">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Buat Akun Baru</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Mulai deploy aplikasi Laravel pertama kamu dalam hitungan menit.</p>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">Nama Lengkap</span>
+          <input type="text" required placeholder="contoh: Gilang Pratama" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">Email</span>
+          <input type="email" required placeholder="nama@domain.com" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">Password</span>
+          <input type="password" required placeholder="Minimal 8 karakter" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <button type="submit" class="w-full py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+          Daftar &amp; Mulai Deploy
+        </button>
+      </form>
+
+      <!-- Forgot/Reset Password Panel -->
+      <form id="panel-reset" onsubmit="event.preventDefault(); document.getElementById('reset-sent').classList.remove('hidden');" class="flex flex-col gap-gutter-md hidden">
+        <div>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Reset Password</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Masukkan email akun kamu untuk menerima tautan atur ulang password.</p>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">Email Terdaftar</span>
+          <input type="email" required placeholder="nama@domain.com" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <button type="submit" class="w-full py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+          Kirim Tautan Reset
+        </button>
+
+        <div id="reset-sent" class="hidden px-gutter-md py-2.5 rounded-xl bg-success-container text-on-success-container font-body text-body-md">
+          Tautan reset password telah dikirim ke email kamu.
+        </div>
+      </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-md w-full mx-auto pb-gutter-md text-center">
+    <p class="font-body text-body-md text-light-on-surface-variant">GilangLab Hosting · Laravel-only mini-PaaS</p>
+  </footer>
+
+  <script>
+    function switchAuth(mode) {
+      ['login', 'register', 'reset'].forEach(m => {
+        document.getElementById('panel-' + m).classList.toggle('hidden', m !== mode);
+        document.getElementById('tab-' + m).className = m === mode
+          ? 'py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface shadow-sm font-label text-label-sm'
+          : 'py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-sm';
+      });
+    }
+  </script>
+</body>
+</html>

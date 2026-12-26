@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Detail: tokoku-laravel — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Client Sidebar Shell (Matching ClientDashboard) -->
+  <aside class="lg:w-64 lg:min-h-screen bg-light-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shrink-0">
+    <div class="flex flex-col gap-gutter-lg">
+      <a href="/" class="flex items-center gap-gutter-sm">
+        <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-7 w-auto">
+      </a>
+      <nav aria-label="Menu Client" class="flex lg:flex-col gap-gutter-xs overflow-x-auto">
+        <a href="/dashboard" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">deployed_code</span>
+          <span>Projects</span>
+        </a>
+        <a href="/dashboard/subscriptions" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+          <span>Subscriptions</span>
+        </a>
+        <a href="/docs" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          <span>Dokumentasi</span>
+        </a>
+      </nav>
+    </div>
+    <div class="hidden lg:flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant">
+      <p class="font-title text-title-md text-light-on-surface">Gilang Pratama</p>
+      <p class="font-mono text-mono-sm text-light-on-surface-variant">gilang@kampus.ac.id</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Contextual Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="/dashboard" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Kembali ke daftar project">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-light-on-surface">tokoku-laravel</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Live</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-primary">https://tokoku.gilanglab.web.id</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="/dashboard/projects/tokoku-laravel/files" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>
+          <span>File Manager</span>
+        </a>
+        <button type="button" onclick="switchTab('deployments')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span>Deploy Ulang</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Project Sub-navigation Tabs -->
+    <div class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg overflow-x-auto">
+      <div class="flex items-center gap-gutter-md" role="tablist">
+        <button type="button" onclick="switchTab('overview')" id="tab-overview" class="py-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg whitespace-nowrap">Overview</button>
+        <button type="button" onclick="switchTab('deployments')" id="tab-deployments" class="py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg whitespace-nowrap">Deployments &amp; Logs</button>
+        <button type="button" onclick="switchTab('env')" id="tab-env" class="py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg whitespace-nowrap">Environment (.env)</button>
+        <button type="button" onclick="switchTab('domains')" id="tab-domains" class="py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg whitespace-nowrap">Domains</button>
+        <button type="button" onclick="switchTab('database')" id="tab-database" class="py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg whitespace-nowrap">Database</button>
+        <button type="button" onclick="switchTab('backups')" id="tab-backups" class="py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg whitespace-nowrap">Backups</button>
+      </div>
+    </div>
+
+    <main class="flex-1 p-gutter-lg max-w-6xl w-full mx-auto">
+
+      <!-- Tab: Overview -->
+      <section id="panel-overview" class="flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex justify-between font-label text-label-sm text-light-on-surface-variant">
+              <span>RAM Container</span>
+              <span class="font-mono text-light-on-surface tabular-nums">142 / 384 MB</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-highest overflow-hidden"><div class="h-full w-[37%] rounded-full bg-light-primary"></div></div>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex justify-between font-label text-label-sm text-light-on-surface-variant">
+              <span>CPU Usage</span>
+              <span class="font-mono text-light-on-surface tabular-nums">18% · 0.75 vCPU</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-highest overflow-hidden"><div class="h-full w-[18%] rounded-full bg-success"></div></div>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex justify-between font-label text-label-sm text-light-on-surface-variant">
+              <span>Disk (Storage Pool)</span>
+              <span class="font-mono text-light-on-surface tabular-nums">1.4 / 5.0 GB</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-highest overflow-hidden"><div class="h-full w-[28%] rounded-full bg-light-primary"></div></div>
+          </div>
+        </div>
+
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-lg text-light-on-surface">Konfigurasi Runtime &amp; Git</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md font-body text-body-md pt-gutter-xs">
+            <div><span class="text-light-on-surface-variant">Repositori:</span> <span class="font-mono text-mono-sm">github.com/gilang/tokoku-laravel</span></div>
+            <div><span class="text-light-on-surface-variant">Branch:</span> <span class="font-mono text-mono-sm">main (Auto-deploy webhook aktif)</span></div>
+            <div><span class="text-light-on-surface-variant">Versi PHP:</span> <span class="font-mono text-mono-sm">PHP 8.4 (PHP-FPM ondemand)</span></div>
+            <div><span class="text-light-on-surface-variant">Paket:</span> <span class="font-semibold">Standard (Rp35.000/bln)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Deployments & Logs -->
+      <section id="panel-deployments" class="hidden flex flex-col gap-gutter-lg">
+        <div class="bg-terminal-bg rounded-2xl p-gutter-lg font-mono text-mono-sm text-terminal-text flex flex-col gap-1.5">
+          <div class="flex items-center justify-between pb-2 mb-1 border-b border-terminal-surface text-terminal-muted">
+            <span>Deploy #48 · commit 9f3c2a1 · main</span>
+            <span class="text-terminal-accent">STATUS: SUCCESS (28s)</span>
+          </div>
+          <p><span class="text-terminal-accent">✓</span> Cloning repository github.com/gilang/tokoku-laravel...</p>
+          <p><span class="text-terminal-accent">✓</span> Running composer install --no-dev --optimize-autoloader</p>
+          <p><span class="text-terminal-accent">✓</span> Running php artisan migrate --force</p>
+          <p><span class="text-terminal-accent">✓</span> Caching config, routes, and views</p>
+          <p><span class="text-terminal-accent">✓</span> Container restarted. Live at https://tokoku.gilanglab.web.id</p>
+        </div>
+      </section>
+
+      <!-- Tab: Environment (.env) -->
+      <section id="panel-env" class="hidden flex flex-col gap-gutter-md">
+        <div class="bg-warning-container text-on-warning-container rounded-xl p-gutter-md flex items-start gap-gutter-sm font-body text-body-md">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">lock</span>
+          <span>Kunci <code class="font-mono text-mono-sm font-semibold">DB_HOST</code>, <code class="font-mono text-mono-sm font-semibold">DB_DATABASE</code>, <code class="font-mono text-mono-sm font-semibold">DB_USERNAME</code>, dan <code class="font-mono text-mono-sm font-semibold">DB_PASSWORD</code> dikunci otomatis oleh sistem agar koneksi MariaDB terisolasi tetap aman.</span>
+        </div>
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <textarea rows="8" aria-label="Editor .env" class="w-full rounded-xl bg-terminal-bg text-terminal-text font-mono text-mono-sm p-gutter-md border-0 focus:ring-2 focus:ring-light-primary">APP_NAME=TokokuLaravel
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://tokoku.gilanglab.web.id
+
+# DB_* keys dikunci otomatis oleh GilangLab
+DB_CONNECTION=mysql
+DB_HOST=mariadb-isolated-104 (locked)
+DB_DATABASE=gl_tokoku_db (locked)</textarea>
+          <div class="flex justify-end">
+            <button type="button" class="px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Simpan &amp; Restart Container</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Domains -->
+      <section id="panel-domains" class="hidden flex flex-col gap-gutter-md">
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface">Subdomain &amp; Custom Domain</h2>
+          <div class="flex items-center justify-between p-gutter-md rounded-xl bg-light-surface-container-low">
+            <div>
+              <p class="font-mono text-mono-md text-light-on-surface">tokoku.gilanglab.web.id</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Subdomain gratis · SSL Cloudflare aktif</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Aktif</span>
+          </div>
+          <div class="p-gutter-md rounded-xl border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-light-on-surface">Tambah Custom Domain (Paket Standard: 1 slot)</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Tambahkan TXT record <code class="font-mono text-mono-sm">_gilanglab-verify</code> dan CNAME ke <code class="font-mono text-mono-sm">tokoku.gilanglab.web.id</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Database -->
+      <section id="panel-database" class="hidden flex flex-col gap-gutter-md">
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-light-on-surface">Kredensial MariaDB Terisolasi</h2>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span>Export DB (.sql)</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md font-mono text-mono-sm bg-light-surface-container-low p-gutter-md rounded-xl">
+            <div><span class="text-light-on-surface-variant">Host:</span> mariadb-isolated-104</div>
+            <div><span class="text-light-on-surface-variant">Port:</span> 3306</div>
+            <div><span class="text-light-on-surface-variant">Database:</span> gl_tokoku_db</div>
+            <div><span class="text-light-on-surface-variant">Username:</span> gl_tokoku_usr</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Backups -->
+      <section id="panel-backups" class="hidden flex flex-col gap-gutter-md">
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-on-surface">Backup Otomatis (Cloudflare R2)</h2>
+          <div class="flex items-center justify-between p-gutter-md rounded-xl bg-light-surface-container-low">
+            <div>
+              <p class="font-mono text-mono-sm text-light-on-surface">backup-tokoku-2026-12-26.sql.gz</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Harian · 4.2 MB · Teruji restore</p>
+            </div>
+            <button type="button" class="px-gutter-md py-2 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm hover:bg-light-surface-container-low">Restore</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      ['overview', 'deployments', 'env', 'domains', 'database', 'backups'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).className = t === tab
+          ? 'py-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg whitespace-nowrap'
+          : 'py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg whitespace-nowrap';
+      });
+    }
+  </script>
+</body>
+</html>

@@ -7,27 +7,26 @@
     <meta name="description" content="Mini-PaaS khusus Laravel: hubungkan repo Git, auto-deploy ke container terisolasi + database MariaDB, subdomain HTTPS gratis, dashboard .env, log, dan domain.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-white text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body class="bg-light-surface font-sans text-light-on-surface antialiased">
 
 {{-- ============ NAV ============ --}}
 <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="{{ url('/') }}" class="flex items-center gap-2 font-bold text-lg">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white font-black">G</span>
-            GilangLab<span class="text-emerald-600">Hosting</span>
+            <img src="{{ asset('images/logo-horizontal.png') }}" alt="GilangLab Hosting" class="h-8 w-auto">
         </a>
         <nav class="hidden items-center gap-8 text-sm font-medium md:flex">
-            <a href="#fitur" class="hover:text-emerald-600">Fitur</a>
-            <a href="#pricing" class="hover:text-emerald-600">Harga</a>
-            <a href="#cek-domain" class="hover:text-emerald-600">Cek Subdomain</a>
-            <a href="#faq" class="hover:text-emerald-600">FAQ</a>
+            <a href="#fitur" class="hover:text-light-primary">Fitur</a>
+            <a href="#pricing" class="hover:text-light-primary">Harga</a>
+            <a href="#cek-domain" class="hover:text-light-primary">Cek Subdomain</a>
+            <a href="#faq" class="hover:text-light-primary">FAQ</a>
         </nav>
         <div class="flex items-center gap-2">
             @auth
-                <a href="{{ route('dashboard') }}" class="btn btn-primary btn-sm bg-emerald-600 border-emerald-600 hover:bg-emerald-700">Dashboard</a>
+                <a href="{{ route('dashboard') }}" class="btn btn-primary btn-sm bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Dashboard</a>
             @else
                 <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">Log in</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-sm bg-emerald-600 border-emerald-600 hover:bg-emerald-700">Mulai Deploy</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-sm bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Mulai Deploy</a>
             @endauth
         </div>
     </div>
@@ -37,9 +36,9 @@
 <section class="mx-auto max-w-7xl px-4 pt-16 pb-14 sm:px-6 lg:px-8">
     <div class="grid items-center gap-12 lg:grid-cols-2">
         <div>
-            <span class="badge badge-outline border-emerald-600 text-emerald-700">Khusus Laravel · PHP 8.3 &amp; 8.4</span>
+            <span class="badge badge-outline border-light-primary text-light-primary">Khusus Laravel · PHP 8.3 &amp; 8.4</span>
             <h1 class="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                Deploy Laravel kamu dalam hitungan menit, <span class="text-emerald-600">tanpa ribet urus server.</span>
+                Deploy Laravel kamu dalam hitungan menit, <span class="text-light-primary">tanpa ribet urus server.</span>
             </h1>
             <p class="mt-5 text-lg text-slate-600 dark:text-slate-300">
                 Hubungkan repo Git — kami build &amp; deploy otomatis ke container terisolasi lengkap dengan
@@ -47,20 +46,22 @@
                 <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">.env</code>, log, dan domain.
             </p>
             <ul class="mt-6 space-y-2 text-sm font-medium">
-                <li class="flex gap-2"><span class="text-emerald-600">✓</span> Git push = auto-deploy lewat webhook</li>
-                <li class="flex gap-2"><span class="text-emerald-600">✓</span> Subdomain HTTPS gratis <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">namamu.gilanglab.web.id</code></li>
-                <li class="flex gap-2"><span class="text-emerald-600">✓</span> Database MariaDB terisolasi per project</li>
-                <li class="flex gap-2"><span class="text-emerald-600">✓</span> Rollback 1-klik &amp; backup database otomatis</li>
+                <li class="flex gap-2"><span class="text-light-primary">✓</span> Git push = auto-deploy lewat webhook</li>
+                <li class="flex gap-2"><span class="text-light-primary">✓</span> Subdomain HTTPS gratis <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">namamu.gilanglab.web.id</code></li>
+                <li class="flex gap-2"><span class="text-light-primary">✓</span> Database MariaDB terisolasi per project</li>
+                <li class="flex gap-2"><span class="text-light-primary">✓</span> Rollback 1-klik &amp; backup database otomatis</li>
             </ul>
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('register') }}" class="btn btn-lg bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700">Mulai Deploy Gratis Konsultasi →</a>
+                <a href="{{ route('register') }}" class="btn btn-lg bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Mulai Deploy Gratis Konsultasi →</a>
                 <a href="#pricing" class="btn btn-lg btn-outline">Lihat Harga</a>
             </div>
             <p class="mt-4 text-xs text-slate-400">Aktivasi manual admin di awal (tanpa kartu kredit untuk mulai) · Pembayaran aman via Midtrans (QRIS, VA bank, e-wallet, kartu)</p>
         </div>
 
         {{-- Status preview widget (mock data, tanpa klaim menyesatkan) --}}
-        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900" x-data="{ ram: 42 }">
+        <div class="overflow-hidden rounded-3xl border border-light-outline-variant bg-light-surface-container-lowest shadow-xl" x-data="{ ram: 42 }">
+            <div class="brand-gradient h-1.5 w-full"></div>
+            <div class="p-5">
             <div class="flex items-center justify-between">
                 <p class="font-semibold">tokokamu <span class="text-slate-400 font-normal">· container preview</span></p>
                 <span class="badge badge-success gap-1"><span class="h-2 w-2 rounded-full bg-white animate-pulse"></span> running</span>
@@ -68,7 +69,7 @@
             <div class="mt-4 space-y-3 text-sm">
                 <div>
                     <div class="flex justify-between text-xs text-slate-500"><span>RAM</span><span x-text="ram + ' / 256 MB'"></span></div>
-                    <div class="mt-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-2.5 rounded-full bg-emerald-500 transition-all duration-700" :style="'width:' + (ram/256*100) + '%'"></div></div>
+                    <div class="mt-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-2.5 rounded-full bg-light-primary transition-all duration-700" :style="'width:' + (ram/256*100) + '%'"></div></div>
                 </div>
                 <div class="flex justify-between text-xs text-slate-500"><span>CPU</span><span>0.4%</span></div>
                 <div class="flex justify-between text-xs text-slate-500"><span>PHP-FPM</span><span>ondemand · OPcache aktif</span></div>
@@ -85,12 +86,13 @@
                 <button class="btn btn-xs btn-outline" @click="ram = Math.min(250, ram + 18)">+ RAM</button>
                 <span class="ml-auto text-[11px] text-slate-400 self-center">widget pratinjau interaktif</span>
             </div>
+            </div>
         </div>
     </div>
 </section>
 
 {{-- ============ 3a. INFRA CARDS ============ --}}
-<section id="fitur" class="border-y border-slate-200 bg-slate-50 py-14 dark:border-slate-800 dark:bg-slate-900/60">
+<section id="fitur" class="border-y border-slate-200 bg-light-surface-container-low py-14 dark:border-slate-800 dark:bg-slate-900/60">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl font-bold sm:text-3xl">Infrastruktur serius, DX yang ringan</h2>
         <p class="mt-2 text-slate-600 dark:text-slate-300">Semua yang biasanya kamu urus manual di VPS, sudah otomatis di sini.</p>
@@ -136,7 +138,7 @@
         @endphp
         @foreach ($displayPlans as $plan)
             @php $recommended = $plan->slug === 'standard'; @endphp
-            <div class="relative rounded-3xl border {{ $recommended ? 'border-emerald-500 ring-2 ring-emerald-500/30' : 'border-slate-200 dark:border-slate-800' }} bg-white p-6 dark:bg-slate-900">
+            <div class="relative rounded-3xl border {{ $recommended ? 'border-light-primary ring-2 ring-light-primary/30' : 'border-slate-200 dark:border-slate-800' }} bg-white p-6 dark:bg-slate-900">
                 @if ($recommended)
                     <span class="badge badge-success absolute -top-3 left-6">Direkomendasikan</span>
                 @endif
@@ -148,7 +150,7 @@
                 <p class="text-xs text-slate-400" x-show="yearly">ditagih tahunan</p>
                 <ul class="mt-5 space-y-2 text-sm">
                     <li class="flex justify-between"><span>RAM container</span><strong>{{ $plan->ram_limit_mb }} MB</strong></li>
-                    <li><div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-1.5 rounded-full bg-emerald-500" style="width: {{ min(100, $plan->ram_limit_mb / 512 * 100) }}%"></div></div></li>
+                    <li><div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700"><div class="h-1.5 rounded-full bg-light-primary" style="width: {{ min(100, $plan->ram_limit_mb / 512 * 100) }}%"></div></div></li>
                     <li class="flex justify-between"><span>CPU</span><strong>{{ $plan->cpu_limit }} vCPU</strong></li>
                     <li class="flex justify-between"><span>Disk</span><strong>{{ rtrim(rtrim(number_format($plan->disk_quota_mb / 1024, 1, '.', ''), '0'), '.') }} GB</strong></li>
                     <li class="flex justify-between"><span>Project Laravel</span><strong>{{ $plan->max_projects }}</strong></li>
@@ -158,7 +160,7 @@
                     <li class="flex justify-between"><span>Backup DB</span><strong>{{ $plan->slug === 'starter' ? 'Mingguan' : 'Harian' }}</strong></li>
                     <li class="flex justify-between"><span>PHP</span><strong>8.3 / 8.4</strong></li>
                 </ul>
-                <a href="{{ route('register') }}" class="btn mt-6 w-full {{ $recommended ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700' : 'btn-outline' }}">Pilih {{ $plan->name }}</a>
+                <a href="{{ route('register') }}" class="btn mt-6 w-full {{ $recommended ? 'bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container' : 'btn-outline' }}">Pilih {{ $plan->name }}</a>
             </div>
         @endforeach
     </div>
@@ -182,14 +184,14 @@
 </section>
 
 {{-- ============ Subdomain checker ============ --}}
-<section id="cek-domain" class="border-y border-slate-200 bg-slate-50 py-14 dark:border-slate-800 dark:bg-slate-900/60">
+<section id="cek-domain" class="border-y border-slate-200 bg-light-surface-container-low py-14 dark:border-slate-800 dark:bg-slate-900/60">
     <div class="mx-auto max-w-3xl px-4 text-center sm:px-6" x-data="{ slug: '', checked: false, reserved: ['panel','admin','api','www','mail','ai','katiber','db','ssh','ftp','status','ns1','ns2','gilanglab'], get valid(){ return /^[a-z0-9]([a-z0-9-]{1,28}[a-z0-9])?$/.test(this.slug) }, get taken(){ return ['toko','demo','test','app'].includes(this.slug) } }">
         <h2 class="text-2xl font-bold">Cek subdomain impianmu</h2>
         <p class="mt-2 text-slate-600 dark:text-slate-300">Setiap project mendapat alamat HTTPS gratis. Ketik nama yang kamu mau:</p>
         <div class="mx-auto mt-6 flex max-w-xl items-center gap-2">
             <input type="text" placeholder="namatoko" x-model="slug" @input="checked = false" class="input input-bordered w-full font-mono" />
             <span class="whitespace-nowrap text-slate-400">.gilanglab.web.id</span>
-            <button class="btn bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700" @click="checked = true">Cek</button>
+            <button class="btn bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container" @click="checked = true">Cek</button>
         </div>
         <div class="mt-4 text-sm font-medium" x-show="checked">
             <span x-show="!valid" class="text-error">Format belum valid (huruf kecil/angka/strip, 1–30 karakter, tanpa strip di ujung).</span>
@@ -214,20 +216,20 @@
             <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                 <p class="w-full font-medium sm:w-auto sm:flex-1">{{ $question }}</p>
                 @foreach ($options as [$value, $label])
-                    <button class="btn btn-sm" :class="{{ $key }} === {{ json_encode($value) }} ? 'bg-emerald-600 border-emerald-600 text-white' : 'btn-outline'" @click="{{ $key }} = {{ json_encode($value) }}">{{ $label }}</button>
+                    <button class="btn btn-sm" :class="{{ $key }} === {{ json_encode($value) }} ? 'bg-light-primary border-light-primary text-white' : 'btn-outline'" @click="{{ $key }} = {{ json_encode($value) }}">{{ $label }}</button>
                 @endforeach
             </div>
         @endforeach
     </div>
-    <div class="mt-5 rounded-2xl bg-emerald-50 p-5 text-center dark:bg-emerald-950/40" x-show="tipe !== null">
+    <div class="mt-5 rounded-2xl bg-light-secondary-container p-5 text-center dark:bg-dark-tertiary-container/40" x-show="tipe !== null">
         <p class="text-sm">Rekomendasi untuk kamu:</p>
-        <p class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400" x-text="rekomendasi + ' — sesuai kebutuhan project-mu'"></p>
-        <a href="#pricing" class="btn btn-primary btn-sm mt-3 bg-emerald-600 border-emerald-600 hover:bg-emerald-700">Lihat Plan <span x-text="rekomendasi"></span></a>
+        <p class="text-xl font-extrabold text-light-primary dark:text-dark-tertiary" x-text="rekomendasi + ' — sesuai kebutuhan project-mu'"></p>
+        <a href="#pricing" class="btn btn-primary btn-sm mt-3 bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Lihat Plan <span x-text="rekomendasi"></span></a>
     </div>
 </section>
 
 {{-- ============ FAQ ============ --}}
-<section id="faq" class="border-t border-slate-200 bg-slate-50 py-14 dark:border-slate-800 dark:bg-slate-900/60">
+<section id="faq" class="border-t border-slate-200 bg-light-surface-container-low py-14 dark:border-slate-800 dark:bg-slate-900/60">
     <div class="mx-auto max-w-3xl px-4 sm:px-6" x-data="{ q: '' }">
         <h2 class="text-center text-2xl font-bold">Pertanyaan yang sering diajukan</h2>
         <input type="search" placeholder="Cari pertanyaan… (mis. domain, backup, pembayaran)" x-model="q" class="input input-bordered mt-6 w-full" />
@@ -259,9 +261,9 @@
     <h2 class="text-3xl font-extrabold">Siap deploy Laravel pertamamu?</h2>
     <p class="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-300">Daftar, pilih plan, hubungkan repo — sisanya biar pipeline kami yang bekerja.</p>
     @auth
-        <a href="{{ route('dashboard') }}" class="btn btn-lg mt-6 bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700">Buka Dashboard</a>
+        <a href="{{ route('dashboard') }}" class="btn btn-lg mt-6 bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Buka Dashboard</a>
     @else
-        <a href="{{ route('register') }}" class="btn btn-lg mt-6 bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700">Buat Akun Gratis</a>
+        <a href="{{ route('register') }}" class="btn btn-lg mt-6 bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Buat Akun Gratis</a>
     @endauth
 </section>
 
@@ -269,29 +271,29 @@
 <footer class="border-t border-slate-200 dark:border-slate-800">
     <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
         <div>
-            <p class="font-bold">GilangLab<span class="text-emerald-600">Hosting</span></p>
+            <p class="font-bold">GilangLab<span class="text-light-primary">Hosting</span></p>
             <p class="mt-2 text-sm text-slate-500">Mini-PaaS khusus Laravel — ringan, terisolasi, dan terjangkau untuk project kuliah, portofolio, dan UMKM kecil.</p>
         </div>
         <div>
             <p class="font-semibold text-sm">Produk</p>
             <ul class="mt-3 space-y-2 text-sm text-slate-500">
-                <li><a href="#pricing" class="hover:text-emerald-600">Harga</a></li>
-                <li><a href="#fitur" class="hover:text-emerald-600">Fitur</a></li>
-                <li><a href="#cek-domain" class="hover:text-emerald-600">Cek Subdomain</a></li>
+                <li><a href="#pricing" class="hover:text-light-primary">Harga</a></li>
+                <li><a href="#fitur" class="hover:text-light-primary">Fitur</a></li>
+                <li><a href="#cek-domain" class="hover:text-light-primary">Cek Subdomain</a></li>
             </ul>
         </div>
         <div>
             <p class="font-semibold text-sm">Akun</p>
             <ul class="mt-3 space-y-2 text-sm text-slate-500">
-                <li><a href="{{ route('register') }}" class="hover:text-emerald-600">Daftar</a></li>
-                <li><a href="{{ route('login') }}" class="hover:text-emerald-600">Log in</a></li>
-                <li><a href="{{ route('dashboard') }}" class="hover:text-emerald-600">Dashboard</a></li>
+                <li><a href="{{ route('register') }}" class="hover:text-light-primary">Daftar</a></li>
+                <li><a href="{{ route('login') }}" class="hover:text-light-primary">Log in</a></li>
+                <li><a href="{{ route('dashboard') }}" class="hover:text-light-primary">Dashboard</a></li>
             </ul>
         </div>
         <div>
             <p class="font-semibold text-sm">Bantuan</p>
             <ul class="mt-3 space-y-2 text-sm text-slate-500">
-                <li><a href="#faq" class="hover:text-emerald-600">FAQ</a></li>
+                <li><a href="#faq" class="hover:text-light-primary">FAQ</a></li>
                 <li><span>Hubungi kami lewat halaman kontak yang akan ditambahkan.</span></li>
             </ul>
         </div>

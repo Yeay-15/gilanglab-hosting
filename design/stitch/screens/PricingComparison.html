@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harga &amp; Perbandingan Paket — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation (Shell parity with Landing) -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="/" class="flex items-center gap-gutter-sm shrink-0">
+        <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-8 w-auto">
+      </a>
+
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-gutter-lg">
+        <a href="/plans" class="font-label text-label-lg text-light-primary">Harga</a>
+        <a href="/#subdomain-checker" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors">Cek Subdomain</a>
+        <a href="/docs" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors">Dokumentasi</a>
+        <a href="/status" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors">Status</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="/login" class="inline-flex items-center justify-center px-gutter-md py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">Masuk</a>
+        <a href="/register" class="inline-flex items-center justify-center px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Mulai Deploy</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Section 2 Reused: Plan Selector & Comparison -->
+    <section class="max-w-7xl mx-auto px-gutter-lg py-section lg:py-section-lg flex flex-col gap-gutter-xl">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm max-w-2xl">
+          <h1 class="font-headline text-display-lg-mobile lg:text-headline-lg text-light-on-surface">
+            Harga &amp; Perbandingan Paket
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant">
+            Semua paket sudah termasuk container terisolasi, MariaDB, dan subdomain HTTPS gratis.
+          </p>
+        </div>
+
+        <div class="flex flex-col items-start md:items-end gap-gutter-xs">
+          <div class="inline-flex items-center p-1 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+            <button type="button" id="bill-monthly" onclick="setBilling('monthly')" class="px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg">Bulanan</button>
+            <button type="button" id="bill-yearly" onclick="setBilling('yearly')" class="px-gutter-md py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-lg">Tahunan (Hemat 15%)</button>
+          </div>
+          <p id="billing-note" class="font-body text-body-md text-light-on-surface-variant">Tagihan diproses bulanan via Midtrans.</p>
+        </div>
+      </div>
+
+      <div id="plans-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch"></div>
+
+      <!-- Feature Matrix Table -->
+      <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm">
+        <div class="p-gutter-lg border-b border-light-outline-variant">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Perbandingan Spesifikasi Lengkap</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-light-surface-container-low border-b border-light-outline-variant font-title text-title-md text-light-on-surface">
+                <th class="py-3.5 px-gutter-lg">Fitur</th>
+                <th class="py-3.5 px-gutter-lg">Starter</th>
+                <th class="py-3.5 px-gutter-lg text-light-primary">Standard</th>
+                <th class="py-3.5 px-gutter-lg">Pro</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+              <tr><td class="py-3 px-gutter-lg text-light-on-surface-variant">RAM / vCPU</td><td class="py-3 px-gutter-lg font-mono text-mono-sm">256 MB / 0.5</td><td class="py-3 px-gutter-lg font-mono text-mono-sm font-semibold">384 MB / 0.75</td><td class="py-3 px-gutter-lg font-mono text-mono-sm">512 MB / 1.0</td></tr>
+              <tr><td class="py-3 px-gutter-lg text-light-on-surface-variant">Disk (Storage Pool)</td><td class="py-3 px-gutter-lg font-mono text-mono-sm">2 GB</td><td class="py-3 px-gutter-lg font-mono text-mono-sm font-semibold">5 GB</td><td class="py-3 px-gutter-lg font-mono text-mono-sm">10 GB</td></tr>
+              <tr><td class="py-3 px-gutter-lg text-light-on-surface-variant">Custom Domain</td><td class="py-3 px-gutter-lg">Subdomain gratis</td><td class="py-3 px-gutter-lg font-semibold">+1 Custom Domain</td><td class="py-3 px-gutter-lg">Hingga 2 Custom Domain</td></tr>
+              <tr><td class="py-3 px-gutter-lg text-light-on-surface-variant">Backup Cloudflare R2</td><td class="py-3 px-gutter-lg">DB Mingguan</td><td class="py-3 px-gutter-lg font-semibold">DB Harian</td><td class="py-3 px-gutter-lg">DB Harian + Storage</td></tr>
+              <tr><td class="py-3 px-gutter-lg text-light-on-surface-variant">Rollback 1-klik &amp; File Manager</td><td class="py-3 px-gutter-lg text-light-on-surface-variant">—</td><td class="py-3 px-gutter-lg text-success font-semibold">Tersedia</td><td class="py-3 px-gutter-lg text-success">Tersedia</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section Reused -->
+    <section class="bg-light-surface-container-low border-t border-light-outline-variant py-section">
+      <div class="max-w-3xl mx-auto px-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface text-center">Pertanyaan Seputar Paket &amp; Pembayaran</h2>
+        <div class="flex flex-col gap-gutter-sm">
+          <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden" open>
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none">
+              <span class="font-title text-title-md text-light-on-surface">Metode pembayaran apa saja yang didukung?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+              Pembayaran diproses melalui Midtrans Snap: Transfer Bank (VA), GoPay, OVO, DANA, QRIS, serta kartu kredit/debit.
+            </div>
+          </details>
+          <details class="group bg-light-surface-container-lowest rounded-xl border border-light-outline-variant overflow-hidden">
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-md cursor-pointer list-none">
+              <span class="font-title text-title-md text-light-on-surface">Apa yang terjadi jika masa aktif habis?</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-xs border-t border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+              Container akan di-suspend sementara, namun data database dan file tetap aman tersimpan. Perpanjang paket kapan saja untuk memulihkan layanan.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-terminal-bg text-terminal-text">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <p class="font-body text-body-md text-terminal-muted">GilangLab Hosting · Laravel-only mini-PaaS</p>
+      <div class="flex items-center gap-gutter-lg font-body text-body-md text-terminal-muted">
+        <a href="/docs" class="hover:text-terminal-accent">Docs</a>
+        <a href="/terms" class="hover:text-terminal-accent">Syarat &amp; Ketentuan</a>
+        <a href="/privacy" class="hover:text-terminal-accent">Privasi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PLANS = [
+      { id: 'starter', name: 'Starter', desc: 'Tugas kuliah & portofolio.', monthlyPrice: 15000, yearlyEffective: 12750, ram: '256 MB', cpu: '0.5 vCPU', disk: '2 GB', recommended: false },
+      { id: 'standard', name: 'Standard', desc: 'UMKM & aplikasi produksi kecil.', monthlyPrice: 35000, yearlyEffective: 29750, ram: '384 MB', cpu: '0.75 vCPU', disk: '5 GB', recommended: true },
+      { id: 'pro', name: 'Pro', desc: 'Traffic tinggi & priority resources.', monthlyPrice: 75000, yearlyEffective: 63750, ram: '512 MB', cpu: '1.0 vCPU', disk: '10 GB', recommended: false }
+    ];
+    let billingMode = 'monthly';
+    function renderPlans() {
+      document.getElementById('plans-grid').innerHTML = PLANS.map(p => {
+        const price = billingMode === 'monthly' ? p.monthlyPrice : p.yearlyEffective;
+        return `
+          <article class="bg-light-surface-container-lowest rounded-2xl ${p.recommended ? 'border-2 border-light-primary shadow-md' : 'border border-light-outline-variant shadow-sm'} p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h3 class="font-title text-title-lg text-light-on-surface">${p.name}</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">${p.desc}</p>
+                </div>
+                ${p.recommended ? '<span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Direkomendasikan</span>' : ''}
+              </div>
+              <p class="font-headline text-headline-lg-mobile text-light-on-surface tabular-nums">Rp${price.toLocaleString('id-ID')}<span class="font-body text-body-md text-light-on-surface-variant">/bln</span></p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant">${p.ram} RAM · ${p.cpu} · ${p.disk} Disk</p>
+            </div>
+            <a href="/checkout?plan=${p.id}" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-DEFAULT font-label text-label-lg ${p.recommended ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface'}">Pilih ${p.name}</a>
+          </article>
+        `;
+      }).join('');
+    }
+    function setBilling(mode) {
+      billingMode = mode;
+      document.getElementById('bill-monthly').className = mode === 'monthly' ? 'px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg' : 'px-gutter-md py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-lg';
+      document.getElementById('bill-yearly').className = mode === 'yearly' ? 'px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg' : 'px-gutter-md py-2 rounded-DEFAULT text-light-on-surface-variant font-label text-label-lg';
+      renderPlans();
+    }
+    renderPlans();
+  </script>
+</body>
+</html>

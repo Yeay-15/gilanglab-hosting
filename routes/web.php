@@ -23,6 +23,8 @@ Route::get('/', function () {
     return view('welcome', compact('plans'));
 });
 
+Route::get('/docs', fn () => view('docs'))->name('docs');
+
 Route::post('/webhooks/github/{project:slug}', GithubWebhookController::class)
     ->name('webhooks.github');
 
@@ -50,6 +52,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+    Route::get('/plans/{plan:slug}/checkout', fn (\App\Models\Plan $plan) => view('checkout', compact('plan')))->name('plans.checkout');
     Route::post('/plans/{plan:slug}/subscribe', [SubscriptionController::class, 'store'])->name('plans.subscribe');
     Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
 

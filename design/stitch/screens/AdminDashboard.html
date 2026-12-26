@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Admin Sidebar -->
+  <aside class="lg:w-64 lg:min-h-screen bg-terminal-bg text-terminal-text p-gutter-lg flex flex-col justify-between gap-gutter-lg shrink-0">
+    <div class="flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <img src="../../uploads/gilanglab-horizontal-latar-gelap-ee4bed.png" alt="GilangLab Admin" class="h-7 w-auto">
+        <span class="px-2 py-0.5 rounded-full bg-terminal-surface text-terminal-accent font-mono text-mono-sm">ADMIN</span>
+      </div>
+
+      <nav aria-label="Menu Admin" class="flex lg:flex-col gap-gutter-xs overflow-x-auto">
+        <button type="button" onclick="switchAdmin('monitoring')" id="anav-monitoring" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl bg-terminal-surface text-terminal-accent font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+          <span>Monitoring</span>
+        </button>
+        <button type="button" onclick="switchAdmin('approvals')" id="anav-approvals" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-terminal-muted hover:text-terminal-text font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+          <span>Subscriptions</span>
+        </button>
+        <button type="button" onclick="switchAdmin('plans')" id="anav-plans" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-terminal-muted hover:text-terminal-text font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          <span>Plans</span>
+        </button>
+        <button type="button" onclick="switchAdmin('audit')" id="anav-audit" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-terminal-muted hover:text-terminal-text font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+          <span>Audit Log</span>
+        </button>
+      </nav>
+    </div>
+
+    <a href="/dashboard" class="hidden lg:inline-flex items-center gap-gutter-xs font-label text-label-sm text-terminal-muted hover:text-terminal-text">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+      <span>Ke Client View</span>
+    </a>
+  </aside>
+
+  <!-- Main Admin Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between">
+      <h1 id="admin-title" class="font-headline text-headline-md text-light-on-surface">Live Server &amp; Container Monitoring</h1>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm">
+        <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+        Node: sg-jkt-01
+      </span>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <!-- Section: Monitoring -->
+      <section id="apanel-monitoring" class="flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Container Aktif</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">34</p>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Host RAM</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">11.4 <span class="font-body text-body-md text-light-on-surface-variant">/ 32 GB</span></p>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Host CPU Load</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">24%</p>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Storage Pool (HDD)</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">148 <span class="font-body text-body-md text-light-on-surface-variant">/ 1000 GB</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Subscriptions Approval -->
+      <section id="apanel-approvals" class="hidden bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm">
+        <div class="p-gutter-lg border-b border-light-outline-variant">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Antrean Verifikasi Langganan</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-light-surface-container-low border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                <th class="py-3 px-gutter-lg">User</th>
+                <th class="py-3 px-gutter-lg">Paket</th>
+                <th class="py-3 px-gutter-lg">Midtrans Ref</th>
+                <th class="py-3 px-gutter-lg">Status</th>
+                <th class="py-3 px-gutter-lg">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+              <tr>
+                <td class="py-3 px-gutter-lg">rizky@umkm.id</td>
+                <td class="py-3 px-gutter-lg font-semibold">Standard (Rp35.000)</td>
+                <td class="py-3 px-gutter-lg font-mono text-mono-sm">MDT-99412</td>
+                <td class="py-3 px-gutter-lg"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Menunggu</span></td>
+                <td class="py-3 px-gutter-lg"><button type="button" class="px-3 py-1.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm">Setujui</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section: Plans Management -->
+      <section id="apanel-plans" class="hidden bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Manajemen Paket &amp; Kuota</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="p-gutter-md rounded-xl border border-light-outline-variant">
+            <p class="font-title text-title-md">Starter — Rp15.000</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">256 MB · 0.5 vCPU · 2 GB</p>
+          </div>
+          <div class="p-gutter-md rounded-xl border border-light-outline-variant">
+            <p class="font-title text-title-md">Standard — Rp35.000</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">384 MB · 0.75 vCPU · 5 GB</p>
+          </div>
+          <div class="p-gutter-md rounded-xl border border-light-outline-variant">
+            <p class="font-title text-title-md">Pro — Rp75.000</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">512 MB · 1.0 vCPU · 10 GB</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Audit Log -->
+      <section id="apanel-audit" class="hidden bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Audit Log Sistem</h2>
+        <div class="font-mono text-mono-sm bg-light-surface-container-low p-gutter-md rounded-xl flex flex-col gap-1.5">
+          <p>[2026-12-26 04:12] ADMIN gilang approved subscription #MDT-99408</p>
+          <p>[2026-12-26 03:55] SYSTEM backup_r2 completed for gl_tokoku_db (4.2 MB)</p>
+          <p>[2026-12-26 03:40] WEBHOOK deploy #48 succeeded for tokoku-laravel</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function switchAdmin(sec) {
+      const titles = {
+        monitoring: 'Live Server & Container Monitoring',
+        approvals: 'Verifikasi Langganan',
+        plans: 'Manajemen Paket',
+        audit: 'Audit Log Sistem'
+      };
+      document.getElementById('admin-title').textContent = titles[sec];
+      ['monitoring', 'approvals', 'plans', 'audit'].forEach(s => {
+        document.getElementById('apanel-' + s).classList.toggle('hidden', s !== sec);
+        document.getElementById('anav-' + s).className = s === sec
+          ? 'flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl bg-terminal-surface text-terminal-accent font-label text-label-lg whitespace-nowrap'
+          : 'flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-terminal-muted hover:text-terminal-text font-label text-label-lg whitespace-nowrap';
+      });
+    }
+  </script>
+</body>
+</html>

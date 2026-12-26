@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Dashboard — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Client Sidebar Shell -->
+  <aside class="lg:w-64 lg:min-h-screen bg-light-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shrink-0">
+    <div class="flex flex-col gap-gutter-lg">
+      <a href="/" class="flex items-center gap-gutter-sm">
+        <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-7 w-auto">
+      </a>
+
+      <nav aria-label="Menu Client" class="flex lg:flex-col gap-gutter-xs overflow-x-auto">
+        <button type="button" id="nav-projects" onclick="switchView('projects')" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">deployed_code</span>
+          <span>Projects</span>
+        </button>
+        <button type="button" id="nav-subscriptions" onclick="switchView('subscriptions')" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+          <span>Subscriptions</span>
+        </button>
+        <a href="/docs" class="flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          <span>Dokumentasi</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="hidden lg:flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant">
+      <p class="font-title text-title-md text-light-on-surface">Gilang Pratama</p>
+      <p class="font-mono text-mono-sm text-light-on-surface-variant">gilang@kampus.ac.id</p>
+      <a href="/login" class="font-label text-label-sm text-light-primary hover:underline mt-1">Keluar</a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div>
+        <h1 id="page-title" class="font-headline text-headline-md text-light-on-surface">Projects Laravel</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Kelola container, deploy otomatis, dan langganan aktif.</p>
+      </div>
+      <a href="/checkout?plan=standard" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span>Project Baru</span>
+      </a>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <!-- View: Projects List -->
+      <div id="view-projects" class="flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Project Aktif</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">2</p>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Total RAM Terpakai</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">214 <span class="font-body text-body-md text-light-on-surface-variant">/ 640 MB</span></p>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Deploy Terakhir</p>
+            <p class="font-title text-title-lg text-success mt-2">Sukses · 14 menit lalu</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h2 class="font-title text-title-lg text-light-on-surface">tokoku-laravel</h2>
+                  <p class="font-mono text-mono-sm text-light-primary">tokoku.gilanglab.web.id</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <span>Live</span>
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant">Paket Standard</span>
+                <span class="px-2.5 py-1 rounded-lg bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant">PHP 8.4</span>
+                <span class="px-2.5 py-1 rounded-lg bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant tabular-nums">RAM 142/384 MB</span>
+              </div>
+            </div>
+            <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-md text-light-on-surface-variant">Branch: <code class="font-mono text-mono-sm">main</code></span>
+              <a href="/dashboard/projects/tokoku-laravel" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+                <span>Kelola Project</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h2 class="font-title text-title-lg text-light-on-surface">siakad-tugas</h2>
+                  <p class="font-mono text-mono-sm text-light-primary">siakad-tugas.gilanglab.web.id</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <span>Live</span>
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant">Paket Starter</span>
+                <span class="px-2.5 py-1 rounded-lg bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant">PHP 8.3</span>
+                <span class="px-2.5 py-1 rounded-lg bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant tabular-nums">RAM 72/256 MB</span>
+              </div>
+            </div>
+            <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-md text-light-on-surface-variant">Branch: <code class="font-mono text-mono-sm">main</code></span>
+              <a href="/dashboard/projects/siakad-tugas" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+                <span>Kelola Project</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- View: Subscriptions -->
+      <div id="view-subscriptions" class="hidden flex flex-col gap-gutter-lg">
+        <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm">
+          <div class="p-gutter-lg border-b border-light-outline-variant flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Langganan &amp; Tagihan</h2>
+            <a href="/plans" class="font-label text-label-lg text-light-primary hover:underline">Lihat Paket</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                  <th class="py-3 px-gutter-lg">Project</th>
+                  <th class="py-3 px-gutter-lg">Paket</th>
+                  <th class="py-3 px-gutter-lg">Tarif</th>
+                  <th class="py-3 px-gutter-lg">Berlaku Hingga</th>
+                  <th class="py-3 px-gutter-lg">Status</th>
+                  <th class="py-3 px-gutter-lg">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+                <tr>
+                  <td class="py-3.5 px-gutter-lg font-mono text-mono-sm">tokoku-laravel</td>
+                  <td class="py-3.5 px-gutter-lg font-semibold">Standard</td>
+                  <td class="py-3.5 px-gutter-lg tabular-nums">Rp35.000/bln</td>
+                  <td class="py-3.5 px-gutter-lg tabular-nums">25 Jan 2027</td>
+                  <td class="py-3.5 px-gutter-lg"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Aktif</span></td>
+                  <td class="py-3.5 px-gutter-lg"><a href="/checkout?plan=standard" class="font-label text-label-sm text-light-primary hover:underline">Perpanjang</a></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg font-mono text-mono-sm">siakad-tugas</td>
+                  <td class="py-3.5 px-gutter-lg font-semibold">Starter</td>
+                  <td class="py-3.5 px-gutter-lg tabular-nums">Rp15.000/bln</td>
+                  <td class="py-3.5 px-gutter-lg tabular-nums">12 Jan 2027</td>
+                  <td class="py-3.5 px-gutter-lg"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Aktif</span></td>
+                  <td class="py-3.5 px-gutter-lg"><a href="/checkout?plan=starter" class="font-label text-label-sm text-light-primary hover:underline">Perpanjang</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function switchView(view) {
+      document.getElementById('view-projects').classList.toggle('hidden', view !== 'projects');
+      document.getElementById('view-subscriptions').classList.toggle('hidden', view !== 'subscriptions');
+      document.getElementById('page-title').textContent = view === 'projects' ? 'Projects Laravel' : 'Langganan & Tagihan';
+
+      const pBtn = document.getElementById('nav-projects');
+      const sBtn = document.getElementById('nav-subscriptions');
+      const activeCls = 'flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg whitespace-nowrap';
+      const idleCls = 'flex items-center gap-gutter-sm px-3.5 py-2.5 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg whitespace-nowrap';
+      pBtn.className = view === 'projects' ? activeCls : idleCls;
+      sBtn.className = view === 'subscriptions' ? activeCls : idleCls;
+    }
+  </script>
+</body>
+</html>

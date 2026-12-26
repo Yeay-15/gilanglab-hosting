@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dokumentasi &amp; Knowledge Base — GilangLab Hosting</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="/" class="flex items-center gap-gutter-sm shrink-0">
+        <img src="../../uploads/gilanglab-horizontal-6cd325.png" alt="GilangLab Hosting" class="h-8 w-auto">
+      </a>
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-gutter-lg">
+        <a href="/plans" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Harga</a>
+        <a href="/docs" class="font-label text-label-lg text-light-primary">Dokumentasi</a>
+        <a href="/dashboard" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Dashboard</a>
+      </nav>
+      <a href="/register" class="inline-flex items-center justify-center px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg">Mulai Deploy</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+    <!-- Docs Sidebar -->
+    <aside class="lg:col-span-3 flex flex-col gap-gutter-xs">
+      <p class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider mb-1">Panduan</p>
+      <a href="#getting-started" class="px-3 py-2 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">1. Getting Started (Git)</a>
+      <a href="#deploy-config" class="px-3 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">2. Deploy Config (.env)</a>
+      <a href="#custom-domain" class="px-3 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">3. Custom Domain (TXT + CNAME)</a>
+      <a href="#faq" class="px-3 py-2 rounded-xl text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">4. FAQ Teknis</a>
+    </aside>
+
+    <!-- Docs Content -->
+    <article class="lg:col-span-9 flex flex-col gap-gutter-xl">
+      <section id="getting-started" class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+        <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">Getting Started: Hubungkan Repo Git</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant">Pastikan repositori Laravel kamu memiliki <code class="font-mono text-mono-sm">composer.json</code> di root dan mendukung PHP 8.3 atau 8.4.</p>
+        <div class="bg-terminal-bg rounded-xl p-gutter-md font-mono text-mono-sm text-terminal-text flex flex-col gap-1">
+          <p class="text-terminal-muted"># 1. Tambahkan webhook URL dari dashboard ke GitHub Settings → Webhooks</p>
+          <p class="text-terminal-accent">$ git push origin main</p>
+          <p>→ GilangLab otomatis menjalankan composer install &amp; artisan migrate</p>
+        </div>
+      </section>
+
+      <section id="deploy-config" class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Deploy Config &amp; Kunci .env</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Variabel <code class="font-mono text-mono-sm">DB_HOST</code>, <code class="font-mono text-mono-sm">DB_DATABASE</code>, <code class="font-mono text-mono-sm">DB_USERNAME</code>, dan <code class="font-mono text-mono-sm">DB_PASSWORD</code> di-inject otomatis ke container.</p>
+        <div class="bg-terminal-bg rounded-xl p-gutter-md font-mono text-mono-sm text-terminal-text">
+          APP_ENV=production<br>
+          APP_DEBUG=false<br>
+          APP_KEY=base64:...
+        </div>
+      </section>
+
+      <section id="custom-domain" class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Panduan Custom Domain (TXT + CNAME)</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Tersedia untuk paket Standard &amp; Pro. Tambahkan dua record DNS berikut pada registrar domain kamu:</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse font-mono text-mono-sm">
+            <thead>
+              <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <th class="py-2.5 px-3">Tipe</th>
+                <th class="py-2.5 px-3">Host / Name</th>
+                <th class="py-2.5 px-3">Target / Value</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr><td class="py-2.5 px-3 font-semibold">TXT</td><td class="py-2.5 px-3">_gilanglab-verify</td><td class="py-2.5 px-3">gl-verify=9a81f2c</td></tr>
+              <tr><td class="py-2.5 px-3 font-semibold">CNAME</td><td class="py-2.5 px-3">@ atau www</td><td class="py-2.5 px-3">{slug}.gilanglab.web.id</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="faq" class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">FAQ Teknis</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Butuh bantuan lebih lanjut? Hubungi <span class="font-mono text-mono-sm">halo@gilanglab.web.id</span>.</p>
+      </section>
+    </article>
+  </main>
+
+</body>
+</html>
