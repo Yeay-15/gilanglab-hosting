@@ -46,10 +46,10 @@
                 <code class="rounded bg-slate-100 px-1 ">.env</code>, log, dan domain.
             </p>
             <ul class="mt-6 space-y-2 text-sm font-medium">
-                <li class="flex gap-2"><span class="text-light-primary">✓</span> Git push = auto-deploy lewat webhook</li>
-                <li class="flex gap-2"><span class="text-light-primary">✓</span> Subdomain HTTPS gratis <code class="rounded bg-slate-100 px-1 ">namamu.gilanglab.web.id</code></li>
-                <li class="flex gap-2"><span class="text-light-primary">✓</span> Database MariaDB terisolasi per project</li>
-                <li class="flex gap-2"><span class="text-light-primary">✓</span> Rollback 1-klik &amp; backup database otomatis</li>
+                <li class="flex gap-2"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check_circle</span> Git push = auto-deploy lewat webhook</li>
+                <li class="flex gap-2"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check_circle</span> Subdomain HTTPS gratis <code class="rounded bg-slate-100 px-1 ">namamu.gilanglab.web.id</code></li>
+                <li class="flex gap-2"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check_circle</span> Database MariaDB terisolasi per project</li>
+                <li class="flex gap-2"><span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">check_circle</span> Rollback 1-klik &amp; backup database otomatis</li>
             </ul>
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ route('register') }}" class="btn btn-lg bg-light-primary border-light-primary text-light-on-primary hover:bg-light-primary-container">Mulai Deploy Gratis Konsultasi →</a>
@@ -98,15 +98,15 @@
         <p class="mt-2 text-slate-600 ">Semua yang biasanya kamu urus manual di VPS, sudah otomatis di sini.</p>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ([
-                ['💾', 'Storage pool besar', 'Kuota disk jelas per plan (2/5/10 GB untuk kode + storage) di atas pool penyimpanan server yang lega.'],
-                ['📈', 'Monitoring live', 'Pantau RAM & CPU container real-time dari dashboard — tanpa daemon berat.'],
-                ['🛡️', 'Backup otomatis ke R2', 'Dump database harian/mingguan ke Cloudflare R2 dengan retensi 14 hari, sudah teruji restore.'],
-                ['🔒', 'SSL & proteksi', 'HTTPS gratis untuk subdomain (wildcard level-1) dan custom domain terverifikasi, di balik Cloudflare WAF.'],
-                ['🧩', 'Isolasi ketat', 'Container, network, dan database per project terpisah — tidak bisa saling mengintip, tidak menyentuh layanan host.'],
-                ['⚡', 'Laravel-native', 'Composer install, artisan migrate + config/route/view cache, dan build Vite otomatis bila manifest belum ada.'],
+                ['database', 'Storage pool besar', 'Kuota disk jelas per plan (2/5/10 GB untuk kode + storage) di atas pool penyimpanan server yang lega.'],
+                ['monitoring', 'Monitoring live', 'Pantau RAM & CPU container real-time dari dashboard — tanpa daemon berat.'],
+                ['backup', 'Backup otomatis ke R2', 'Dump database harian/mingguan ke Cloudflare R2 dengan retensi 14 hari, sudah teruji restore.'],
+                ['lock', 'SSL & proteksi', 'HTTPS gratis untuk subdomain (wildcard level-1) dan custom domain terverifikasi, di balik Cloudflare WAF.'],
+                ['shield', 'Isolasi ketat', 'Container, network, dan database per project terpisah — tidak bisa saling mengintip, tidak menyentuh layanan host.'],
+                ['bolt', 'Laravel-native', 'Composer install, artisan migrate + config/route/view cache, dan build Vite otomatis bila manifest belum ada.'],
             ] as [$icon, $title, $desc])
                 <div class="rounded-2xl border border-slate-200 bg-light-surface-container-lowest p-5 ">
-                    <div class="text-2xl">{{ $icon }}</div>
+                    <span class="material-symbols-outlined text-3xl text-light-primary" aria-hidden="true">{{ $icon }}</span>
                     <h3 class="mt-3 font-semibold">{{ $title }}</h3>
                     <p class="mt-1 text-sm text-slate-600 ">{{ $desc }}</p>
                 </div>
